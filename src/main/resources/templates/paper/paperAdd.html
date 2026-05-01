@@ -1,79 +1,76 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <title>在线考试系统后台试题页面</title>
-    <meta content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, shrink-to-fit=no' name='viewport' />
-    <link rel="stylesheet" href="assets/css/bootstrap.min.css" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i">
-    <link rel="stylesheet" href="assets/css/ready.css" th:href="@{/assets/css/ready.css}">
-    <link rel="stylesheet" href="assets/css/demo.css" th:href="@{/assets/css/demo.css}">
+    <meta charset="UTF-8">
+    <title>试卷管理 - 新增试卷</title>
+    <meta content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, shrink-to-fit=no' name='viewport'/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/ready.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/admin-portal.css}">
 </head>
 <body>
 <div class="wrapper">
-    <!--header-->
     <div th:replace="commons/bar::header"></div>
+    <div th:replace="commons/bar::#sidebar(activeUri='/paper/getAllPaper')"></div>
 
-    <!--slidebar-->
-    <div th:replace="commons/bar::#sidebar(activeUri='/question/getAllQuestion')"></div>
-
-    <!--main panel-->
     <div class="main-panel">
         <div class="content">
             <div class="container-fluid">
-                <h4 class="page-title">试题管理页面</h4>
+                <h4 class="page-title">新增试卷</h4>
                 <div class="col-md-6">
                     <form th:action="@{/paper/addPaper}" method="post">
-                    <div class="card">
-                        <div class="card-body">
-                            <div class="form-group">
-                                <label for="name">试卷名称</label>
-                                <input type="text" class="form-control" id="name" name="paperName" placeholder="试卷名">
-                            </div>
-                            <div class="form-group">
-                                <label for="name">单选题分数</label>
-                                <input type="text" class="form-control" id="opa" name="scoreSin" placeholder="分数">
-                            </div>
-                            <div class="form-group">
-                                <label for="name">多选题分数</label>
-                                <input type="text" class="form-control" id="opb" name="scoreChe">
-                            </div>
-                            <div id="divc" class="form-group">
-                                <label for="name">判断题分数</label>
-                                <input type="text" class="form-control" id="opc" name="scoreJug">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>试卷名称</label>
+                                    <input type="text" class="form-control" name="paperName" placeholder="试卷名称" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>所属科目</label>
+                                    <select class="form-control" name="subjectId">
+                                        <option value="">请选择科目</option>
+                                        <option th:each="sub:${subjects}" th:text="${sub.subjectName}" th:value="${sub.subjectId}"></option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>单选题分数</label>
+                                    <input type="number" class="form-control" name="scoreSin" min="0" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>多选题分数</label>
+                                    <input type="number" class="form-control" name="scoreChe" min="0" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>多选题漏选分数</label>
+                                    <input type="number" class="form-control" name="scoreChePartial" min="0" value="0" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>判断题分数</label>
+                                    <input type="number" class="form-control" name="scoreJug" min="0" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>主观/组合题分数</label>
+                                    <input type="number" class="form-control" name="scoreSub" min="0" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>可见范围</label>
+                                    <select class="form-control" name="visibility">
+                                        <option value="private">仅自己可见</option>
+                                        <option value="shared">共享给协作老师</option>
+                                    </select>
+                                </div>
                             </div>
                         </div>
-                    </div>
                         <div class="card-action">
-                            <button class="btn btn-success" th:text="添加"></button>
-                            <a class="btn btn-info" href="#" th:href="@{/paper/getAllPaper}">返回</a>
+                            <button class="btn btn-success" type="submit">添加</button>
+                            <a class="btn btn-info" th:href="@{/paper/getAllPaper}">返回</a>
                         </div>
                     </form>
-                    </div>
-                    </div>
-                    </div>
                 </div>
             </div>
-
-    <!--footer-->
+        </div>
+    </div>
     <div th:replace="commons/bar::footer"></div>
-<script src="assets/js/core/jquery.3.2.1.min.js" th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
-//显示密码
-<script>
-    $("#selectType").change(function () {
-        var type = $(this).children('option:selected').val();
-        if(type=="z"){
-            $("#divc").hide();
-            $("#divd").hide();
-        }
-        if(type=="x"){
-            $("#divc").hide();
-            $("#divd").hide();
-        }
-        return false;
-    })
-</script>
-
-
+</div>
 </body>
 </html>

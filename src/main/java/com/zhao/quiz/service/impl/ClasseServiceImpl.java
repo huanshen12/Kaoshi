@@ -46,6 +46,11 @@ public class ClasseServiceImpl implements ClasseService {
     }
 
     @Override
+    public List<Classe> queryAllByTeacherId(Integer id) {
+        return classeMapper.queryAllByTeacherId(id);
+    }
+
+    @Override
     public List<Classe> queryAllTeacherId() {
         return classeMapper.queryAllTeacherId();
     }

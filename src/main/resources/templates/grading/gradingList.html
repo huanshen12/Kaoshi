@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>在线考试系统后台 - 阅卷管理</title>
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, shrink-to-fit=no" name="viewport"/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,400,600,700,800">
+    <link rel="stylesheet" th:href="@{/assets/css/ready.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/admin-portal.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/demo.css}">
+    <style>
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(5, minmax(150px, 1fr)) auto;
+            gap: 10px;
+            align-items: end;
+        }
+        .status-badge {
+            display: inline-flex;
+            min-height: 28px;
+            align-items: center;
+            border-radius: 999px;
+            padding: 0 10px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .status-badge--pending {
+            background: #fff7ed;
+            color: #b45309;
+            border: 1px solid #fed7aa;
+        }
+        .status-badge--done {
+            background: #ecfdf5;
+            color: #047857;
+            border: 1px solid #bbf7d0;
+        }
+        .score-cell {
+            font-size: 18px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+        @media (max-width: 992px) {
+            .filter-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        @media (max-width: 560px) {
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <div th:replace="commons/bar::header"></div>
+    <div th:replace="commons/bar::#sidebar(activeUri='/grading/list')"></div>
+
+    <div class="main-panel">
+        <div class="content">
+            <div class="container-fluid">
+                <h4 class="page-title">阅卷管理</h4>
+
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <form class="filter-grid" th:action="@{/grading/list}" method="get">
+                            <div>
+                                <label class="mb-1">年级</label>
+                                <select class="form-control form-control-sm" name="gradeId">
+                                    <option value="">全部年级</option>
+                                    <option th:each="grade : ${grades}"
+                                            th:value="${grade.gradeId}"
+                                            th:selected="${gradeId != null && grade.gradeId == gradeId}"
+                                            th:text="${grade.gradeName}">年级</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="mb-1">班级</label>
+                                <select class="form-control form-control-sm" name="classeId">
+                                    <option value="">全部班级</option>
+                                    <option th:each="classe : ${classes}"
+                                            th:value="${classe.classeId}"
+                                            th:selected="${classeId != null && classe.classeId == classeId}"
+                                            th:text="${classe.classeName}">班级</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="mb-1">科目</label>
+                                <select class="form-control form-control-sm" name="subjectId">
+                                    <option value="">全部科目</option>
+                                    <option th:each="subject : ${subjects}"
+                                            th:value="${subject.subjectId}"
+                                            th:selected="${subjectId != null && subject.subjectId == subjectId}"
+                                            th:text="${subject.subjectName}">科目</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="mb-1">考试场次</label>
+                                <select class="form-control form-control-sm" name="examId">
+                                    <option value="">全部考试</option>
+                                    <option th:each="exam : ${exams}"
+                                            th:value="${exam.examId}"
+                                            th:selected="${examId != null && exam.examId == examId}"
+                                            th:text="${exam.examId + ' - ' + (exam.paper == null ? '未命名试卷' : exam.paper.paperName)}">考试</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="mb-1">当前页关键字</label>
+                                <input id="gradingSearch" type="text" class="form-control form-control-sm" placeholder="搜索学生/考试/班级">
+                            </div>
+                            <div>
+                                <button class="btn btn-sm btn-success" type="submit">筛选</button>
+                                <a class="btn btn-sm btn-outline-secondary" th:href="@{/grading/list}">重置</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex flex-wrap align-items-center mb-3" style="gap:8px;">
+                            <select id="gradingPageSize" class="form-control form-control-sm" style="width:110px;">
+                                <option value="10">10/页</option>
+                                <option value="20">20/页</option>
+                                <option value="50">50/页</option>
+                            </select>
+                            <button type="button" id="gradingExport" class="btn btn-sm btn-outline-primary">导出CSV</button>
+                        </div>
+                        <table id="gradingTable" class="table table-head-bg-success">
+                            <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>考试/试卷</th>
+                                <th>学生</th>
+                                <th>年级班级</th>
+                                <th>科目</th>
+                                <th>批阅进度</th>
+                                <th>得分</th>
+                                <th>操作</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="rec,recStat : ${records}">
+                                <td th:text="${recStat.count}">1</td>
+                                <td>
+                                    <div th:text="${rec.recordName}">试卷</div>
+                                    <small class="text-muted" th:text="'考试ID：' + ${rec.examId}">考试</small>
+                                </td>
+                                <td>
+                                    <div th:text="${rec.studentName}">学生</div>
+                                    <small class="text-muted" th:text="${rec.studentAccount}">账号</small>
+                                </td>
+                                <td>
+                                    <div th:text="${rec.gradeName == null ? '未分配年级' : rec.gradeName}">年级</div>
+                                    <small class="text-muted" th:text="${rec.classeName == null ? '未分配班级' : rec.classeName}">班级</small>
+                                </td>
+                                <td th:text="${rec.subjectName == null ? '未设置' : rec.subjectName}">科目</td>
+                                <td>
+                                    <span class="status-badge status-badge--pending" th:if="${rec.pending}">待批阅</span>
+                                    <span class="status-badge status-badge--done" th:if="${!rec.pending}">已批阅</span>
+                                    <div><small th:text="${rec.gradedManualCount + '/' + rec.manualQuestionCount + ' 题'}">0/0 题</small></div>
+                                </td>
+                                <td>
+                                    <span class="text-muted" th:if="${rec.pending}">待批阅</span>
+                                    <span class="score-cell" th:if="${!rec.pending}" th:text="${rec.recordScore}">0</span>
+                                </td>
+                                <td>
+                                    <a class="btn btn-sm btn-warning" th:if="${rec.pending}" th:href="@{/grading/review/}+${rec.recordId}">去批阅</a>
+                                    <a class="btn btn-sm btn-outline-info" th:if="${!rec.pending}" th:href="@{/grading/review/}+${rec.recordId}">查看详情</a>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(records)}">
+                                <td colspan="8" class="text-center text-muted">暂无需要人工批阅的试卷</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                        <div id="gradingPager" class="mt-2"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div th:replace="commons/bar::footer"></div>
+    </div>
+</div>
+
+<script th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
+<script th:src="@{/assets/js/admin-table-tools.js}"></script>
+<script>
+    AdminTableTools.bindTable({
+        tableSelector: "#gradingTable",
+        searchInputSelector: "#gradingSearch",
+        pageSizeSelector: "#gradingPageSize",
+        pagerSelector: "#gradingPager",
+        exportBtnSelector: "#gradingExport",
+        exportFileName: "grading-records.csv",
+        defaultPageSize: 10
+    });
+</script>
+</body>
+</html>

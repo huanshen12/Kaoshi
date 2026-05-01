@@ -1,92 +1,220 @@
 <!DOCTYPE html>
-<html lang="en"	xmlns:th="http://www.thymeleaf.org">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <title>在线考试系统后台记录管理页面</title>
-    <meta content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, shrink-to-fit=no' name='viewport' />
-    <link rel="stylesheet" href="assets/css/bootstrap.min.css" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i">
-    <link rel="stylesheet" href="assets/css/ready.css" th:href="@{/assets/css/ready.css}">
-    <link rel="stylesheet" href="assets/css/demo.css" th:href="@{/assets/css/demo.css}">
+    <meta charset="UTF-8">
+    <title>在线考试系统后台 - 记录管理</title>
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, shrink-to-fit=no" name="viewport"/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,400,600,700,800">
+    <link rel="stylesheet" th:href="@{/assets/css/ready.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/admin-portal.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/demo.css}">
+    <style>
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(150px, 1fr)) auto;
+            gap: 10px;
+            align-items: end;
+        }
+        .metric-pill {
+            display: inline-flex;
+            min-height: 28px;
+            align-items: center;
+            border-radius: 999px;
+            padding: 0 10px;
+            font-size: 12px;
+            font-weight: 700;
+            border: 1px solid #dbe4ef;
+            background: #f8fafc;
+            color: #334155;
+        }
+        .metric-pill--warn {
+            border-color: #fed7aa;
+            background: #fff7ed;
+            color: #b45309;
+        }
+        .exam-title {
+            color: #0f172a;
+            font-weight: 700;
+        }
+        .exam-meta {
+            color: #64748b;
+            font-size: 12px;
+        }
+        @media (max-width: 992px) {
+            .filter-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        @media (max-width: 560px) {
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 <body>
 <div class="wrapper">
-    <!--header-->
     <div th:replace="commons/bar::header"></div>
-
-    <!--slidebar-->
     <div th:replace="commons/bar::#sidebar(activeUri='/record/getAllRecord')"></div>
 
-    <!--main panel-->
     <div class="main-panel">
         <div class="content">
             <div class="container-fluid">
-                <h4 class="page-title">试卷管理页面</h4>
-                <div class="row">
-                    <div class="col-md-2"><h2><a class="btn btn-success" href="#" th:href="@{/record/showClaAcc}">班级及格率</a></h2> </div>
-                    <div class="col-md-12">
-                        <div class="card">
-                            <div class="card-body">
-                                <table class="table table-head-bg-success">
-                                    <thead>
-                                    <tr>
-                                        <th scope="col">#</th>
-                                        <th scope="col">考试记录试卷</th>
-                                        <th scope="col">答案</th>
-                                        <th scope="col">正确率</th>
-                                        <th scope="col">总得分</th>
-                                        <th scope="col">操作</th>
-                                    </tr>
-                                    </thead>
-                                    <tbody>
-                                    <tr th:each="rec,recStat:${records}">
-                                        <td th:text="${recStat.count}"></td>
-                                        <td th:text="${#strings.abbreviate(rec.recordName,10)}"></td>
-                                        <td th:text="${rec.recordAnswer}"></td>
-                                        <td th:text="${rec.recordAcc}"></td>
-                                        <td th:text="${rec.recordScore}"></td>
-                                        <td>
-                                            <button th:attr="del_uri=@{/record/deleteRecore/}+${rec.recordId}" class="btn btn-sm btn-danger deleteBtn">删除</button>
-                                        </td>
-                                    </tr>
-                                    </tbody>
-                                </table>
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h4 class="page-title mb-0">记录管理</h4>
+                    <a class="btn btn-sm btn-outline-primary" th:href="@{/record/showClaAcc}">班级及格率</a>
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <form id="recordFilterForm" class="filter-grid" th:action="@{/record/getAllRecord}" method="get">
+                            <div>
+                                <label class="mb-1">年级</label>
+                                <select id="gradeFilter" class="form-control form-control-sm" name="gradeId">
+                                    <option value="">全部年级</option>
+                                    <option th:each="grade : ${grades}"
+                                            th:value="${grade.gradeId}"
+                                            th:selected="${gradeId != null && grade.gradeId == gradeId}"
+                                            th:text="${grade.gradeName}">年级</option>
+                                </select>
                             </div>
+                            <div>
+                                <label class="mb-1">班级</label>
+                                <select id="classeFilter" class="form-control form-control-sm" name="classeId">
+                                    <option value="">全部班级</option>
+                                    <option th:each="classe : ${classes}"
+                                            th:value="${classe.classeId}"
+                                            th:selected="${classeId != null && classe.classeId == classeId}"
+                                            th:text="${classe.classeName}">班级</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="mb-1">科目</label>
+                                <select id="subjectFilter" class="form-control form-control-sm" name="subjectId">
+                                    <option value="">全部科目</option>
+                                    <option th:each="subject : ${subjects}"
+                                            th:value="${subject.subjectId}"
+                                            th:selected="${subjectId != null && subject.subjectId == subjectId}"
+                                            th:text="${subject.subjectName}">科目</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="mb-1">考试场次</label>
+                                <select id="examFilter" class="form-control form-control-sm" name="examId">
+                                    <option value="">全部考试</option>
+                                    <option th:each="exam : ${examOptions}"
+                                            th:value="${exam.examId}"
+                                            th:selected="${examId != null && exam.examId == examId}"
+                                            th:text="${exam.paperName + ' | ' + (exam.examBegin == null ? '未设置时间' : #dates.format(exam.examBegin, 'yyyy-MM-dd HH:mm'))}">考试</option>
+                                </select>
+                            </div>
+                            <div>
+                                <button class="btn btn-sm btn-success" type="submit">筛选</button>
+                                <a class="btn btn-sm btn-outline-secondary" th:href="@{/record/getAllRecord}">重置</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex flex-wrap align-items-center mb-3" style="gap:8px;">
+                            <input id="recordSearch" type="text" class="form-control form-control-sm" style="max-width:280px;" placeholder="搜索考试/科目/年级/班级">
+                            <select id="recordPageSize" class="form-control form-control-sm" style="width:110px;">
+                                <option value="10">10/页</option>
+                                <option value="20">20/页</option>
+                                <option value="50">50/页</option>
+                            </select>
+                            <button type="button" id="recordExport" class="btn btn-sm btn-outline-primary">导出CSV</button>
                         </div>
+                        <table id="recordTable" class="table table-head-bg-success">
+                            <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>考试场次</th>
+                                <th>考试日期</th>
+                                <th>年级</th>
+                                <th>班级</th>
+                                <th>科目</th>
+                                <th>提交</th>
+                                <th>待批阅</th>
+                                <th>平均分</th>
+                                <th>操作</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="exam,examStat : ${examSummaries}">
+                                <td th:text="${examStat.count}">1</td>
+                                <td>
+                                    <div class="exam-title" th:text="${exam.paperName}">试卷</div>
+                                    <div class="exam-meta" th:text="'考试ID：' + ${exam.examId}">考试ID</div>
+                                </td>
+                                <td>
+                                    <div th:text="${exam.examBegin == null ? '未设置开始时间' : #dates.format(exam.examBegin, 'yyyy-MM-dd HH:mm')}">开始</div>
+                                    <small class="text-muted" th:text="${exam.examEnd == null ? '' : '结束：' + #dates.format(exam.examEnd, 'yyyy-MM-dd HH:mm')}">结束</small>
+                                </td>
+                                <td th:text="${exam.gradeNames == null ? '未设置' : exam.gradeNames}">年级</td>
+                                <td th:text="${exam.classeNames == null ? '未设置' : exam.classeNames}">班级</td>
+                                <td th:text="${exam.subjectName == null ? '未设置' : exam.subjectName}">科目</td>
+                                <td><span class="metric-pill" th:text="${exam.submittedCount}">0</span></td>
+                                <td>
+                                    <span class="metric-pill metric-pill--warn" th:if="${exam.pendingCount != null && exam.pendingCount > 0}" th:text="${exam.pendingCount}">0</span>
+                                    <span class="metric-pill" th:if="${exam.pendingCount == null || exam.pendingCount == 0}">0</span>
+                                </td>
+                                <td th:text="${exam.avgScore == null ? '待批阅' : exam.avgScore}">0</td>
+                                <td>
+                                    <a class="btn btn-sm btn-outline-info" th:href="@{/record/exam/{id}(id=${exam.examId})}">查看学生</a>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(examSummaries)}">
+                                <td colspan="10" class="text-center text-muted">暂无符合条件的考试记录</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                        <div id="recordPager" class="mt-2"></div>
                     </div>
                 </div>
             </div>
         </div>
-
-        <!--footer-->
         <div th:replace="commons/bar::footer"></div>
     </div>
 </div>
-//删除表单
-<form id="deleteClasseForm" method="post">
-    <input type="hidden" name="_method" value="delete">
-</form>
-<!--映入jclary，src-->
-<script src="assets/js/core/jquery.3.2.1.min.js" th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
-<script th:src="@{/webjars/layer/src/layer.js}"></script>
+
+<script th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
+<script th:src="@{/assets/js/admin-table-tools.js}"></script>
 <script>
-    //删除指定id试题
-    $(".deleteBtn").click(function () {
-        //获取uri
-        // $(this).attr("del_uri")
-        //提交表单
-        // $("#deleteClasseForm").attr("action",$(this).attr("del_uri")).submit();
-        if(confirm("确实要删除吗？")){
-            //提交表单
-            $("#deleteClasseForm").attr("action",$(this).attr("del_uri")).submit();
-            layer.msg("删除成功", {time:2000, icon:6});
-        }else {
-            layer.msg("删除取消", {time:2000, icon:5, shift:6});
-        }
-        return false;
+    $(function () {
+        var $form = $("#recordFilterForm");
+        $("#gradeFilter").on("change", function () {
+            $("#classeFilter").val("");
+            $("#subjectFilter").val("");
+            $("#examFilter").val("");
+            $form.submit();
+        });
+        $("#classeFilter").on("change", function () {
+            $("#subjectFilter").val("");
+            $("#examFilter").val("");
+            $form.submit();
+        });
+        $("#subjectFilter").on("change", function () {
+            $("#examFilter").val("");
+            $form.submit();
+        });
+        $("#examFilter").on("change", function () {
+            $form.submit();
+        });
     });
 
+    AdminTableTools.bindTable({
+        tableSelector: "#recordTable",
+        searchInputSelector: "#recordSearch",
+        pageSizeSelector: "#recordPageSize",
+        pagerSelector: "#recordPager",
+        exportBtnSelector: "#recordExport",
+        exportFileName: "exam-records.csv",
+        defaultPageSize: 10
+    });
 </script>
-
 </body>
 </html>

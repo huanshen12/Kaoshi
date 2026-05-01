@@ -6,8 +6,17 @@ import lombok.Data;
 public class PapIdQuesCourse {
     private Integer papid;
     private String questionCourse;
+    private String questionType;
 
     public PapIdQuesCourse(Integer papid, String questionCourse) {
+        this.papid = papid;
+        this.questionCourse = questionCourse;
+    }
+
+    public PapIdQuesCourse(Integer papid, String questionCourse, String questionType) {
+        this.papid = papid;
+        this.questionCourse = questionCourse;
+        this.questionType = questionType;
     }
 
     public PapIdQuesCourse() {
@@ -27,5 +36,13 @@ public class PapIdQuesCourse {
 
     public void setQuestionCourse(String questionCourse) {
         this.questionCourse = questionCourse;
+    }
+
+    public String getQuestionType() {
+        return questionType;
+    }
+
+    public void setQuestionType(String questionType) {
+        this.questionType = questionType;
     }
 }

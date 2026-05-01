@@ -1,108 +1,427 @@
-<!DOCTYPE html>
-<html lang="en"	xmlns:th="http://www.thymeleaf.org">
+﻿<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="utf-8">
+    <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!-- 上述3个meta标签*必须*放在最前面，任何其他内容都*必须*跟随其后！ -->
-    <meta name="description" content="">
-    <meta name="author" content="">
-    <title>在线考试系统首页</title>
-    <!-- Bootstrap core CSS -->
-    <link rel="stylesheet" href="assets/css/bootstrap.min.css" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i">
-    <link rel="stylesheet" href="assets/css/ready.css" th:href="@{/static/assets/css/ready.css}">
-    <link rel="stylesheet" href="assets/css/demo.css" th:href="@{/static/assets/css/demo.css}">
+    <title>智能在线考试系统 - 管理控制台</title>
+    <link rel="stylesheet" href="/assets/css/landing-enterprise.css?v=20260419l" th:href="@{/assets/css/landing-enterprise.css(v=20260419l)}">
 </head>
-<body>
-<div class="container">
-    <div class="d-flex flex-column flex-md-row align-items-center p-3 px-md-4 mb-3 bg-white border-bottom shadow-sm">
-        <h5 class="my-0 mr-md-auto font-weight-normal">在线考试系统</h5>
-        <nav class="my-2 my-md-0 mr-md-3">
-            <a class="btn btn btn-warning" data-toggle="tooltip" data-placement="top" title="请登录">首页</a>
-            <a class="btn btn btn-info" data-toggle="tooltip" data-placement="top" title="请登录">考试</a>
-            <a class="btn btn btn-info" data-toggle="tooltip" data-placement="top" title="请登录">记录</a>
-        </nav>
-        <div class="col-md-1">
-            <a class="btn btn-outline-warning" href="#" data-toggle="tooltip" data-placement="top" title="请登录">hello</a>
-        </div>
-    </div>
-
-    <div class="jumbotron">
-        <h1>考试无忧</h1>
-        <p class="lead">优化考试环境，提高考试质量，注册后就可以考试</p>
-        <p><a class="btn btn-lg btn-info" href="#" role="button" th:href="@{prexam/toAddStudent}">现在注册</a></p>
-        <p><a class="btn btn-lg btn-success" href="#" role="button" th:href="@{foreLogin}">现在登录</a></p>
-    </div>
-
-    <div class="row">
-        <div class="col-md-3">
-            <div class="card card-stats card-warning">
-                <div class="card-body bg-success">
-                    <div class="row">
-                        <div class="col-5">
-                            <div class="icon-big text-center">
-                                <i class="la la-users"></i>
-                            </div>
-                        </div>
-                        <div class="">
-                            <div class="numbers">
-                                <p class="card-category">学生和教师</p>
-                                <h4 class="text-center" th:text="${alllogers}"></h4>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+<body class="dashboard-body">
+<div class="dashboard-page">
+    <header class="dashboard-header v-scroll-effect">
+        <div class="dashboard-header-inner">
+            <div class="dashboard-logo">
+                <span class="dot"></span>
+                <span>智能在线考试系统 - 管理控制台</span>
+            </div>
+            <div class="dashboard-user" th:if="${session.logerd != null or session.loger != null}">
+                <span class="avatar" aria-hidden="true"><i class="fa-solid fa-user"></i></span>
+                <a class="logout-btn" th:href="@{/logout}">退出登录</a>
+            </div>
+            <div class="dashboard-user" th:unless="${session.logerd != null or session.loger != null}">
+                <a class="logout-btn" th:href="@{/foreLogin}">学生登录</a>
+                <a class="logout-btn" th:href="@{/backLogin}">后台登录</a>
             </div>
         </div>
-        <div class="col-md-3">
-            <div class="card">
-                <div class="card-body bg-info">
-                    <div class="row">
-                        <div class="col-5">
-                            <div class="icon-big text-center">
-                                <i class="la la-bar-chart"></i>
-                            </div>
-                        </div>
-                        <div class="col-7 d-flex align-items-center">
-                            <div class="numbers">
-                                <p class="card-category">总计试题</p>
-                                <h4 class="text-center" th:text="${allQues}"></h4>
-                            </div>
-                        </div>
-                    </div>
+    </header>
+
+    <section class="hero-section">
+        <div class="hero-inner">
+            <div class="hero-copy v-scroll-effect">
+                <p class="hero-kicker">智能在线考试平台</p>
+                <h1>打造更流畅的<br>命题、考试与成绩闭环</h1>
+                <p class="hero-desc">从题库维护到考试发布，从在线作答到成绩归档，系统围绕教学业务全链路设计，提供贴近真实 SaaS 产品的交互体验。</p>
+                <div class="hero-actions">
+                    <a class="hero-btn hero-btn-primary" th:href="@{/foreLogin}"><i class="fa-solid fa-right-to-bracket"></i>进入学生端</a>
+                    <a class="hero-btn hero-btn-ghost" th:href="@{/backLogin}"><i class="fa-solid fa-screwdriver-wrench"></i>进入后台管理</a>
                 </div>
             </div>
-        </div>
-        <div class="col-md-3">
-            <div class="card card-stats card-primary">
-                <div class="card-body bg-warning">
-                    <div class="row">
-                        <div class="col-5">
-                            <div class="icon-big text-center">
-                                <i class="la la-check-circle"></i>
-                            </div>
-                        </div>
-                        <div class="col-7 d-flex align-items-center">
-                            <div class="numbers">
-                                <p class="text-left">共有试卷</p>
-                                <h4 class="text-center" th:text="${allPaps}"></h4>
-                            </div>
-                        </div>
-                    </div>
+
+            <div class="hero-galaxy v-scroll-effect" aria-hidden="true">
+                <div class="galaxy-core">
+                    <i class="fa-solid fa-graduation-cap"></i>
                 </div>
+                <div class="floating-chip chip-a"><i class="fa-solid fa-layer-group"></i><span>题库管理</span></div>
+                <div class="floating-chip chip-b"><i class="fa-solid fa-chart-line"></i><span>成绩分析</span></div>
+                <div class="floating-chip chip-c"><i class="fa-solid fa-stopwatch"></i><span>倒计时管控</span></div>
+                <div class="floating-chip chip-d"><i class="fa-solid fa-shield-check"></i><span>安全交卷</span></div>
             </div>
         </div>
-    </div>
 
+        <div class="hero-wave" aria-hidden="true">
+            <svg viewBox="0 0 1440 220" preserveAspectRatio="none">
+                <path d="M0,96L80,112C160,128,320,160,480,160C640,160,800,128,960,112C1120,96,1280,96,1360,96L1440,96L1440,220L0,220Z" fill="rgba(255,255,255,0.55)"></path>
+                <path d="M0,128L72,117.3C144,107,288,85,432,90.7C576,96,720,128,864,138.7C1008,149,1152,139,1296,128C1368,123,1440,117,1440,117L1440,220L0,220Z" fill="rgba(255,255,255,0.85)"></path>
+            </svg>
+        </div>
+    </section>
 
+    <main class="dashboard-main">
+        <section class="stats-grid">
+            <article class="stat-card v-scroll-effect">
+                <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+                <div class="stat-content">
+                    <p>注册用户数</p>
+                    <strong id="statRegisteredUsers">0</strong>
+                    <small class="stat-trend">实时统计</small>
+                </div>
+            </article>
+            <article class="stat-card v-scroll-effect">
+                <div class="stat-icon"><i class="fa-solid fa-file-circle-question"></i></div>
+                <div class="stat-content">
+                    <p>题库总题目</p>
+                    <strong id="statQuestionCount">0</strong>
+                    <small class="stat-trend">实时统计</small>
+                </div>
+            </article>
+            <article class="stat-card v-scroll-effect">
+                <div class="stat-icon"><i class="fa-solid fa-stopwatch"></i></div>
+                <div class="stat-content">
+                    <p>进行中考试</p>
+                    <strong id="statActiveExamCount">0</strong>
+                    <small class="stat-trend">按考试时间窗口计算</small>
+                </div>
+            </article>
+            <article class="stat-card v-scroll-effect">
+                <div class="stat-icon"><i class="fa-solid fa-book-open"></i></div>
+                <div class="stat-content">
+                    <p>已收录试卷</p>
+                    <strong id="statPaperCount">0</strong>
+                    <small class="stat-trend">实时统计</small>
+                </div>
+            </article>
+        </section>
 
-    <footer class="footer">
-        <p>&copy;2020年1月23日 by 舒照</p>
-    </footer>
-    <!--footer-->
-    <div th:replace="commons/bar::footer"></div>
-</div> <!-- /container -->
-<script src="assets/js/core/jquery.3.2.1.min.js" th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
+        <section class="panel-card chart-panel v-scroll-effect">
+            <header class="panel-head">
+                <h2>近期考试成绩趋势</h2>
+            </header>
+            <div id="trendChart" class="chart-canvas chart-grid v-scroll-effect"></div>
+        </section>
+
+        <section class="panel-card quick-panel v-scroll-effect">
+            <header class="panel-head">
+                <h2>快捷操作</h2>
+            </header>
+            <div class="actions-grid actions-grid-square">
+                <a class="v-scroll-effect" th:href="@{/foreLogin}"><i class="fa-solid fa-right-to-bracket"></i><span>学生登录</span></a>
+                <a class="v-scroll-effect" th:href="@{/prexam/toAddStudent}"><i class="fa-solid fa-user-plus"></i><span>立即注册</span></a>
+                <a class="v-scroll-effect" th:href="@{/foreLogin}"><i class="fa-solid fa-file-pen"></i><span>参加考试</span></a>
+                <a class="v-scroll-effect" th:href="@{/foreLogin}"><i class="fa-solid fa-clock-rotate-left"></i><span>成绩记录</span></a>
+            </div>
+        </section>
+
+        <aside class="panel-card stack-panel v-scroll-effect">
+            <header class="panel-head">
+                <h2>系统架构信息</h2>
+            </header>
+            <ul class="stack-list stack-list-horizontal">
+                <li class="stack-item v-scroll-effect">
+                    <span class="stack-label">前端</span>
+                    <div class="stack-badges">
+                        <em>Vue 3</em>
+                        <em>Element Plus</em>
+                    </div>
+                </li>
+                <li class="stack-item v-scroll-effect">
+                    <span class="stack-label">后端</span>
+                    <div class="stack-badges">
+                        <em>Spring Boot</em>
+                        <em>MyBatis-Plus</em>
+                    </div>
+                </li>
+                <li class="stack-item v-scroll-effect">
+                    <span class="stack-label">缓存</span>
+                    <div class="stack-badges">
+                        <em>Redis</em>
+                        <em>高性能抽题</em>
+                    </div>
+                </li>
+                <li class="stack-item v-scroll-effect">
+                    <span class="stack-label">权限</span>
+                    <div class="stack-badges">
+                        <em>RBAC</em>
+                        <em>动态路由</em>
+                    </div>
+                </li>
+            </ul>
+        </aside>
+    </main>
+</div>
+
+<script>
+    (function () {
+        var echartsLoader;
+        var dashboardData = null;
+
+        function loadEchartsAsync() {
+            if (window.echarts) {
+                return Promise.resolve(window.echarts);
+            }
+            if (echartsLoader) {
+                return echartsLoader;
+            }
+            echartsLoader = new Promise(function (resolve, reject) {
+                var script = document.createElement('script');
+                var done = false;
+                script.src = 'https://cdn.bootcdn.net/ajax/libs/echarts/5.4.3/echarts.min.js';
+                script.async = true;
+                script.defer = true;
+                script.onload = function () {
+                    if (done) return;
+                    done = true;
+                    if (window.echarts) resolve(window.echarts);
+                    else reject(new Error('echarts not available'));
+                };
+                script.onerror = function () {
+                    if (done) return;
+                    done = true;
+                    reject(new Error('echarts load failed'));
+                };
+                document.head.appendChild(script);
+                setTimeout(function () {
+                    if (done) return;
+                    done = true;
+                    reject(new Error('echarts load timeout'));
+                }, 2500);
+            });
+            return echartsLoader;
+        }
+
+        function renderFallbackTrend(chartEl, values, labels) {
+            var w = Math.max(chartEl.clientWidth - 20, 320);
+            var h = Math.max(chartEl.clientHeight - 20, 220);
+            var p = { left: 52, right: 22, top: 20, bottom: 42 };
+            var innerW = w - p.left - p.right;
+            var innerH = h - p.top - p.bottom;
+            var finiteValues = values.filter(function (v) { return typeof v === 'number' && !isNaN(v); });
+            var min = finiteValues.length ? Math.max(0, Math.floor((Math.min.apply(null, finiteValues) - 5) / 10) * 10) : 0;
+            var max = finiteValues.length ? Math.ceil((Math.max.apply(null, finiteValues) + 5) / 10) * 10 : 100;
+            if (max <= min) {
+                max = min + 10;
+            }
+            var stepX = innerW / (values.length - 1);
+            function yMap(v) {
+                return p.top + (max - v) * innerH / (max - min);
+            }
+            var pts = values.map(function (v, i) {
+                return { x: (p.left + stepX * i), y: yMap(v) };
+            });
+            function smoothPath(points) {
+                if (!points.length) return '';
+                var d = 'M ' + points[0].x.toFixed(1) + ' ' + points[0].y.toFixed(1);
+                for (var i = 0; i < points.length - 1; i++) {
+                    var p0 = points[i - 1] || points[i];
+                    var p1 = points[i];
+                    var p2 = points[i + 1];
+                    var p3 = points[i + 2] || p2;
+                    var cp1x = p1.x + (p2.x - p0.x) / 6;
+                    var cp1y = p1.y + (p2.y - p0.y) / 6;
+                    var cp2x = p2.x - (p3.x - p1.x) / 6;
+                    var cp2y = p2.y - (p3.y - p1.y) / 6;
+                    d += ' C ' + cp1x.toFixed(1) + ' ' + cp1y.toFixed(1) + ', ' + cp2x.toFixed(1) + ' ' + cp2y.toFixed(1) + ', ' + p2.x.toFixed(1) + ' ' + p2.y.toFixed(1);
+                }
+                return d;
+            }
+            var linePath = smoothPath(pts);
+            var baseY = (p.top + innerH).toFixed(1);
+            var areaPath = linePath + ' L ' + pts[pts.length - 1].x.toFixed(1) + ' ' + baseY + ' L ' + pts[0].x.toFixed(1) + ' ' + baseY + ' Z';
+            var grid = '';
+            for (var gv = min; gv <= max; gv += 10) {
+                var gy = yMap(gv).toFixed(1);
+                grid += '<line x1="' + p.left + '" y1="' + gy + '" x2="' + (p.left + innerW) + '" y2="' + gy + '" stroke="rgba(148,163,184,0.28)" stroke-dasharray="4 4" />'
+                    + '<text x="' + (p.left - 10) + '" y="' + (Number(gy) + 4) + '" text-anchor="end" fill="#94a3b8" font-size="12">' + gv + '</text>';
+            }
+            var dots = pts.map(function (pt) {
+                return '<circle cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="3.2" fill="#3B82F6"></circle>';
+            }).join('');
+            var xText = labels.map(function (lb, i) {
+                var x = pts[i].x.toFixed(1);
+                return '<text x="' + x + '" y="' + (p.top + innerH + 26) + '" text-anchor="middle" fill="#64748b" font-size="12">' + lb + '</text>';
+            }).join('');
+            chartEl.innerHTML =
+                '<svg viewBox="0 0 ' + w + ' ' + h + '" width="100%" height="100%" preserveAspectRatio="none" aria-label="成绩趋势图">' +
+                '<defs><linearGradient id="fallbackAreaGrad" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="rgba(59,130,246,0.35)"/>' +
+                '<stop offset="100%" stop-color="rgba(59,130,246,0.03)"/></linearGradient></defs>' +
+                grid +
+                '<path d="' + areaPath + '" fill="url(#fallbackAreaGrad)"></path>' +
+                '<path d="' + linePath + '" fill="none" stroke="#3B82F6" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"></path>' +
+                dots +
+                xText +
+                '</svg>';
+        }
+
+        function initTrendChart() {
+            var chartEl = document.getElementById('trendChart');
+            if (!chartEl) return;
+            var labels = (dashboardData && dashboardData.trend && dashboardData.trend.labels) || [];
+            var values = (dashboardData && dashboardData.trend && dashboardData.trend.values) || [];
+            if (!labels.length || !values.length || labels.length !== values.length) {
+                labels = ['D-6', 'D-5', 'D-4', 'D-3', 'D-2', 'D-1', 'D0'];
+                values = [0, 0, 0, 0, 0, 0, 0];
+            }
+            renderFallbackTrend(chartEl, values, labels);
+            window.addEventListener('resize', function () {
+                if (!window.echarts) {
+                    renderFallbackTrend(chartEl, values, labels);
+                }
+            });
+            loadEchartsAsync().then(function () {
+                if (!document.body.contains(chartEl)) return;
+                var chart = echarts.init(chartEl);
+                chart.setOption({
+                    grid: {
+                        left: 24,
+                        right: 18,
+                        top: 18,
+                        bottom: 26,
+                        containLabel: true
+                    },
+                    tooltip: {
+                        trigger: 'axis',
+                        backgroundColor: 'rgba(15, 23, 42, 0.92)',
+                        borderWidth: 0,
+                        textStyle: { color: '#ffffff' }
+                    },
+                    xAxis: {
+                        type: 'category',
+                        boundaryGap: false,
+                        data: labels,
+                        axisLine: { show: false },
+                        axisTick: { show: false },
+                        axisLabel: { color: '#64748b' }
+                    },
+                    yAxis: {
+                        type: 'value',
+                        min: function (val) {
+                            return Math.max(0, Math.floor((val.min - 5) / 10) * 10);
+                        },
+                        max: function (val) {
+                            return Math.ceil((val.max + 5) / 10) * 10 || 100;
+                        },
+                        axisLine: { show: false },
+                        axisTick: { show: false },
+                        axisLabel: { color: '#94a3b8' },
+                        splitLine: {
+                            show: true,
+                            lineStyle: {
+                                color: 'rgba(148, 163, 184, 0.25)',
+                                type: 'dashed'
+                            }
+                        }
+                    },
+                    series: [{
+                        data: values,
+                        type: 'line',
+                        smooth: true,
+                        symbol: 'circle',
+                        symbolSize: 6,
+                        lineStyle: {
+                            width: 3,
+                            color: '#3B82F6'
+                        },
+                        itemStyle: {
+                            color: '#3B82F6'
+                        },
+                        areaStyle: {
+                            color: new echarts.graphic.LinearGradient(0, 0, 0, 1, [
+                                { offset: 0, color: 'rgba(59,130,246,0.35)' },
+                                { offset: 1, color: 'rgba(59,130,246,0.03)' }
+                            ])
+                        }
+                    }]
+                });
+                window.addEventListener('resize', function () {
+                    chart.resize();
+                });
+            }).catch(function () {
+                // keep fallback chart
+            });
+        }
+
+        function fillStats(stats) {
+            if (!stats) return;
+            var userEl = document.getElementById('statRegisteredUsers');
+            var questionEl = document.getElementById('statQuestionCount');
+            var activeExamEl = document.getElementById('statActiveExamCount');
+            var paperEl = document.getElementById('statPaperCount');
+            if (userEl) userEl.textContent = Number(stats.registeredUsers || 0);
+            if (questionEl) questionEl.textContent = Number(stats.questionCount || 0);
+            if (activeExamEl) activeExamEl.textContent = Number(stats.activeExamCount || 0);
+            if (paperEl) paperEl.textContent = Number(stats.paperCount || 0);
+        }
+
+        function loadDashboardData() {
+            return fetch('/api/dashboard/home', { credentials: 'same-origin' })
+                .then(function (res) {
+                    if (!res.ok) throw new Error('dashboard request failed');
+                    return res.json();
+                })
+                .then(function (data) {
+                    dashboardData = data || {};
+                    fillStats(dashboardData.stats);
+                })
+                .catch(function () {
+                    dashboardData = {
+                        stats: {
+                            registeredUsers: 0,
+                            questionCount: 0,
+                            activeExamCount: 0,
+                            paperCount: 0
+                        },
+                        trend: {
+                            labels: ['D-6', 'D-5', 'D-4', 'D-3', 'D-2', 'D-1', 'D0'],
+                            values: [0, 0, 0, 0, 0, 0, 0]
+                        }
+                    };
+                    fillStats(dashboardData.stats);
+                });
+        }
+
+        function initScrollAnimation() {
+            var targets = document.querySelectorAll('.v-scroll-effect');
+            if (!targets.length) return;
+
+            if (!('IntersectionObserver' in window)) {
+                targets.forEach(function (el) {
+                    el.classList.add('v-active');
+                });
+                return;
+            }
+
+            var observer = new IntersectionObserver(function (entries, obs) {
+                entries.forEach(function (entry) {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('v-active');
+                    } else {
+                        entry.target.classList.remove('v-active');
+                    }
+                });
+            }, {
+                root: null,
+                rootMargin: '0px 0px -6% 0px',
+                threshold: 0.08
+            });
+
+            targets.forEach(function (el, index) {
+                el.style.transitionDelay = Math.min(index * 0.04, 0.24) + 's';
+                observer.observe(el);
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', function () {
+                loadDashboardData().then(initTrendChart);
+                initScrollAnimation();
+            });
+        } else {
+            loadDashboardData().then(initTrendChart);
+            initScrollAnimation();
+        }
+    })();
+</script>
 </body>
 </html>
+

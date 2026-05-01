@@ -1,56 +1,65 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <title>在线考试系统后台班级页面</title>
-    <meta content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, shrink-to-fit=no' name='viewport' />
-    <link rel="stylesheet" href="assets/css/bootstrap.min.css" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i">
-    <link rel="stylesheet" href="assets/css/ready.css" th:href="@{/assets/css/ready.css}">
-    <link rel="stylesheet" href="assets/css/demo.css" th:href="@{/assets/css/demo.css}">
+    <title>班级管理</title>
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, shrink-to-fit=no" name="viewport" />
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/ready.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/admin-portal.css}">
 </head>
 <body>
 <div class="wrapper">
-    <!--header-->
     <div th:replace="commons/bar::header"></div>
-
-    <!--slidebar-->
     <div th:replace="commons/bar::#sidebar(activeUri='/classe/getAllClasse')"></div>
 
-    <!--main panel-->
     <div class="main-panel">
         <div class="content">
             <div class="container-fluid">
-                <h4 class="page-title">班级管理页面</h4>
+                <h4 class="page-title">添加班级</h4>
                 <div class="col-md-6">
                     <form th:action="@{/classe/addClasse}" method="post">
-                    <div class="card">
-                        <div class="card-body">
-                            <div class="form-group">
-                                <label for="name">班级名</label>
-                                <input type="text" class="form-control" id="name" name="classeName" placeholder="shuzhao">
-                            </div>
-                            <div class="form-group">
-                                <label for="name">班主任</label>
-                                <select class="form-control" name="teacherId">
-                                    <option th:each="tea:${teachers}" th:text="${tea.teacherName}" th:value="${tea.teacherId}">1</option>
-                                </select>
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label for="name">班级名</label>
+                                    <input type="text" class="form-control" id="name" name="classeName" placeholder="例如：1班" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>年级</label>
+                                    <select class="form-control" name="gradeId" required>
+                                        <option value="">请选择年级</option>
+                                        <option th:each="g : ${grades}" th:value="${g.gradeId}" th:text="${g.gradeName}"></option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>专业</label>
+                                    <select class="form-control" name="majorId">
+                                        <option value="">请选择专业</option>
+                                        <option th:each="m : ${majors}" th:value="${m.majorId}" th:text="${m.majorName}"></option>
+                                    </select>
+                                    <small class="form-text text-muted">班级科目会继承该年级专业的课程设置；如需调整，请前往<a th:href="@{/major/getAll}">专业管理</a></small>
+                                </div>
+                                <div class="form-group">
+                                    <label>班主任</label>
+                                    <select class="form-control" name="teacherId" required>
+                                        <option value="">请选择班主任</option>
+                                        <option th:each="tea:${teachers}" th:text="${tea.teacherName}" th:value="${tea.teacherId}"></option>
+                                    </select>
+                                    <small class="form-text text-muted">同一老师可以担任多个班级的班主任</small>
+                                </div>
                             </div>
                         </div>
-                    </div>
                         <div class="card-action">
-                            <button class="btn btn-success" th:text="添加"></button>
-                            <button class="btn btn-danger">取消</button>
+                            <button class="btn btn-success" type="submit">添加</button>
+                            <a class="btn btn-danger" th:href="@{/classe/getAllClasse}">取消</a>
                         </div>
                     </form>
-                    </div>
-                    </div>
-                    </div>
                 </div>
             </div>
-
-    <!--footer-->
+        </div>
+    </div>
     <div th:replace="commons/bar::footer"></div>
-<script src="assets/js/core/jquery.3.2.1.min.js" th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
+</div>
 </body>
 </html>

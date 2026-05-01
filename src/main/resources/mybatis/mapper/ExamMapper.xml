@@ -3,37 +3,87 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.zhao.quiz.mapper.ExamMapper">
-	<resultMap id="examResult" type="com.zhao.quiz.domain.Exam">
-		<id property="examId" column="exam_id" />
-		<result property="examName" column="exam_name"/>
-		<result property="paperId" column="paper_id"/>
-		<result property="examBegin" column="exam_begin"/>
-		<result property="examEnd" column="exam_end"/>
-		<association property="paper" column="#" javaType="com.zhao.quiz.domain.Paper" resultMap="paperResult"/>
-	</resultMap>
-	<resultMap id="paperResult" type="com.zhao.quiz.domain.Paper">
-		<id property="paperId" column="paper_id"/>
-		<result property="paperName" column="paper_name"/>
-	</resultMap>
-	<!--查询所有有效考试信息-->
-	<select id="queryAll" resultMap="examResult">
-		select * from exam left join paper on exam.paper_id = paper.paper_id
-		<![CDATA[ where exam_begin < NOW() and exam_end > NOW()]]>
-	</select>
-	<!--查询所有考试信息-->
-	<select id="getAllS" resultMap="examResult">
-		select * from exam left join paper on exam.paper_id = paper.paper_id
-	</select>
-	<!--根据id查询考试信息-->
-    <select id="getExamById" resultType="com.zhao.quiz.domain.Exam" parameterType="Integer">
-		select * from exam
-			where exam_id =#{id}
-	</select>
-	<!--添加考试-->
-	<insert id="AddExam" parameterType="com.zhao.quiz.domain.Exam">
-		insert into exam
-				(paper_id,exam_begin,exam_end)
-			values
-				(#{paperId},#{examBegin},#{examEnd})
-	</insert>
+    <resultMap id="examResult" type="com.zhao.quiz.domain.Exam">
+        <id property="examId" column="exam_id"/>
+        <result property="paperId" column="paper_id"/>
+        <result property="examBegin" column="exam_begin"/>
+        <result property="examEnd" column="exam_end"/>
+        <result property="examDurationMinutes" column="exam_duration_minutes"/>
+        <result property="targetClasseNames" column="target_classe_names"/>
+        <result property="ownerTeacherId" column="owner_teacher_id"/>
+        <association property="paper" column="#" javaType="com.zhao.quiz.domain.Paper" resultMap="paperResult"/>
+    </resultMap>
+
+    <resultMap id="paperResult" type="com.zhao.quiz.domain.Paper">
+        <id property="paperId" column="paper_id"/>
+        <result property="paperName" column="paper_name"/>
+    </resultMap>
+
+    <select id="queryAll" resultMap="examResult">
+        select exam.*,
+               paper.*,
+               ifnull((select group_concat(distinct c.classe_name order by c.classe_name separator ', ')
+                       from exam_classe ec
+                                left join classe c on ec.classe_id = c.classe_id
+                       where ec.exam_id = exam.exam_id), '全部班级') as target_classe_names
+        from exam left join paper on exam.paper_id = paper.paper_id
+        <![CDATA[ where exam_begin < NOW() and exam_end > NOW()]]>
+    </select>
+
+    <select id="getAllS" resultMap="examResult">
+        select exam.*,
+               paper.*,
+               ifnull((select group_concat(distinct c.classe_name order by c.classe_name separator ', ')
+                       from exam_classe ec
+                                left join classe c on ec.classe_id = c.classe_id
+                       where ec.exam_id = exam.exam_id), '全部班级') as target_classe_names
+        from exam left join paper on exam.paper_id = paper.paper_id
+    </select>
+
+    <select id="getExamById" resultMap="examResult" parameterType="Integer">
+        select exam.*,
+               paper.*,
+               ifnull((select group_concat(distinct c.classe_name order by c.classe_name separator ', ')
+                       from exam_classe ec
+                                left join classe c on ec.classe_id = c.classe_id
+                       where ec.exam_id = exam.exam_id), '全部班级') as target_classe_names
+        from exam left join paper on exam.paper_id = paper.paper_id
+        where exam_id = #{id}
+    </select>
+
+    <select id="queryAllByClasseId" resultMap="examResult" parameterType="Integer">
+        select exam.*,
+               paper.*,
+               ifnull((select group_concat(distinct c.classe_name order by c.classe_name separator ', ')
+                       from exam_classe ec2
+                                left join classe c on ec2.classe_id = c.classe_id
+                       where ec2.exam_id = exam.exam_id), '全部班级') as target_classe_names
+        from exam
+                 left join paper on exam.paper_id = paper.paper_id
+        <![CDATA[
+        where exam.exam_begin < now()
+          and exam.exam_end > now()
+          and (not exists(select 1 from exam_classe ec where ec.exam_id = exam.exam_id)
+            or exists(select 1 from exam_classe ec where ec.exam_id = exam.exam_id and ec.classe_id = #{classeId}))
+        ]]>
+    </select>
+
+    <select id="queryExamClasseIds" resultType="java.lang.Integer" parameterType="Integer">
+        select classe_id from exam_classe where exam_id = #{examId}
+    </select>
+
+    <delete id="clearExamClasses" parameterType="Integer">
+        delete from exam_classe where exam_id = #{examId}
+    </delete>
+
+    <insert id="addExamClasse">
+        insert ignore into exam_classe(exam_id, classe_id) values(#{examId}, #{classeId})
+    </insert>
+
+    <insert id="AddExam" parameterType="com.zhao.quiz.domain.Exam" useGeneratedKeys="true" keyProperty="examId">
+        insert into exam
+        (paper_id, exam_begin, exam_end, exam_duration_minutes, owner_teacher_id)
+        values
+        (#{paperId}, #{examBegin}, #{examEnd}, #{examDurationMinutes}, #{ownerTeacherId})
+    </insert>
 </mapper>

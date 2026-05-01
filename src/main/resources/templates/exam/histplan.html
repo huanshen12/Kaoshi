@@ -1,51 +1,244 @@
 <!DOCTYPE html>
-<html lang="en"	xmlns:th="http://www.thymeleaf.org">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="utf-8">
+    <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!-- 上述3个meta标签*必须*放在最前面，任何其他内容都*必须*跟随其后！ -->
-    <meta name="description" content="">
-    <meta name="author" content="">
-    <link rel="icon" href="../../favicon.ico">
-    <title>在线考试系统试卷记录</title>
-    <!-- Bootstrap core CSS -->
-    <link href="#" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.min.css}" rel="stylesheet">
-</head>
-<body>
-<div class="container">
+    <title>在线考试系统 - 考试记录</title>
+    <link rel="icon" th:href="@{/favicon.ico}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.min.css}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/webjars/portal/1.0.0/portal.css}">
+    <style>
+        .hist-shell {
+            width: min(96vw, 1460px);
+            margin: 0 auto;
+            padding: 16px 14px 20px;
+            min-height: calc(100vh - 12px);
+            display: flex;
+            flex-direction: column;
+        }
 
-    <!--examnav-->
+        .hist-header {
+            border: 1px solid var(--portal-line);
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: var(--portal-shadow);
+            padding: 20px 22px;
+            margin-bottom: 14px;
+        }
+
+        .hist-header h1 {
+            margin: 0;
+            font-family: "Manrope", sans-serif;
+            font-size: 32px;
+            font-weight: 800;
+            line-height: 1.12;
+        }
+
+        .hist-header p {
+            margin: 10px 0 0;
+            color: var(--portal-subtle);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .hist-table-wrap {
+            border: 1px solid var(--portal-line);
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: var(--portal-shadow);
+            overflow: hidden;
+            margin-bottom: 14px;
+        }
+
+        .hist-table {
+            margin: 0;
+        }
+
+        .hist-table thead th {
+            border-top: 0;
+            border-bottom: 1px solid #dce5f1;
+            background: #f7faff;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 700;
+            white-space: nowrap;
+            padding: 14px 12px;
+        }
+
+        .hist-table tbody td {
+            border-top: 1px solid #edf2f7;
+            color: #243447;
+            font-size: 14px;
+            vertical-align: middle;
+            padding: 14px 12px;
+        }
+
+        .hist-score {
+            font-family: "Manrope", sans-serif;
+            font-size: 21px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .hist-pending {
+            display: inline-flex;
+            min-height: 28px;
+            align-items: center;
+            border-radius: 999px;
+            border: 1px solid #fed7aa;
+            background: #fff7ed;
+            color: #b45309;
+            padding: 0 10px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .hist-acc {
+            color: #0f766e;
+            font-weight: 700;
+        }
+
+        .hist-detail {
+            min-height: 34px;
+            border-radius: 10px;
+            border: 1px solid #cfd9e7;
+            background: #fff;
+            color: #1e3a8a;
+            padding: 0 12px;
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            text-decoration: none;
+        }
+
+        .hist-detail:hover {
+            text-decoration: none;
+            color: #1e3a8a;
+            border-color: #9fb4d0;
+            transform: translateY(-1px);
+        }
+
+        .hist-metrics {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .hist-metric {
+            border: 1px solid var(--portal-line);
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: var(--portal-shadow);
+            padding: 14px 16px;
+        }
+
+        .hist-metric small {
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        .hist-metric strong {
+            display: block;
+            margin-top: 6px;
+            font-size: 30px;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.1;
+        }
+
+        .hist-note {
+            border: 1px solid var(--portal-line);
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: var(--portal-shadow);
+            padding: 14px 16px;
+            color: #475569;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 560px) {
+            .hist-shell {
+                width: 100%;
+                padding: 10px 8px 16px;
+            }
+
+            .hist-header h1 {
+                font-size: 27px;
+            }
+
+            .hist-metrics {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body class="portal-body">
+<div class="hist-shell">
     <div th:replace="commons/bar::#examnav(activeUri='/exam/toHist')"></div>
 
-    <div class="card-body">
-        <div class="card-sub">
-            考试记录<code class="highlighter-rouge">汇总</code>
-        </div>
-        <table class="table table-striped mt-3">
+    <section class="hist-header portal-rise">
+        <h1>考试记录</h1>
+        <p>这里展示你的历史考试结果，可点击详情查看每道题的作答情况与正确答案。</p>
+    </section>
+
+    <section class="hist-metrics">
+        <article class="hist-metric portal-rise">
+            <small>累计考试次数</small>
+            <strong th:text="${#lists.size(records)}">0</strong>
+        </article>
+        <article class="hist-metric portal-rise">
+            <small>最近一次得分</small>
+            <strong th:text="${#lists.isEmpty(records) ? 0 : (records[0].recordReviewStatus == 'pending' ? '待批阅' : records[0].recordScore)}">0</strong>
+        </article>
+        <article class="hist-metric portal-rise">
+            <small>最近一次正确率</small>
+            <strong th:text="${#lists.isEmpty(records) ? '0%' : records[0].recordAcc}">0%</strong>
+        </article>
+    </section>
+
+    <section class="hist-table-wrap portal-rise">
+        <table class="table hist-table">
             <thead>
             <tr>
-                <th scope="col">#</th>
-                <th scope="col">考试名称</th>
-                <th scope="col">正确率</th>
-                <th scope="col">得分</th>
-                <th scope="col">详细</th>
+                <th>#</th>
+                <th>考试名称</th>
+                <th>正确率</th>
+                <th>得分</th>
+                <th>详情</th>
             </tr>
             </thead>
             <tbody>
             <tr th:each="rec,recStat:${records}">
-                <td th:text="${recStat.count}"></td>
-                <td th:text="${rec.recordName}"></td>
-                <td th:text="${rec.recordAcc}"></td>
-                <td th:text="${rec.recordScore}">@</td>
-                <td><a class="btn btn-sm btn-info" th:href="@{/record/toShowExamHist/}+${rec.recordId}">详情</a></td>
+                <td th:text="${recStat.count}">1</td>
+                <td th:text="${rec.recordName}">考试名称</td>
+                <td><span class="hist-acc" th:text="${rec.recordAcc}">0%</span></td>
+                <td>
+                    <span class="hist-pending" th:if="${rec.recordReviewStatus == 'pending'}">待批阅</span>
+                    <span class="hist-score" th:if="${rec.recordReviewStatus != 'pending'}" th:text="${rec.recordScore}">0</span>
+                </td>
+                <td><a class="hist-detail" th:href="@{/record/toShowExamHist/}+${rec.recordId}">查看详情</a></td>
+            </tr>
+            <tr th:if="${#lists.isEmpty(records)}">
+                <td colspan="5" class="text-center text-muted">暂无考试记录，完成首次考试后会在这里展示。</td>
             </tr>
             </tbody>
         </table>
-    </div>
+    </section>
 
-    <!--footer-->
-    <div th:replace="commons/bar::footer"></div>
-</div> <!-- /container -->
+    <section class="hist-note portal-rise">
+        建议：先从“考试”页面完成当前场次，再回到本页对比得分与正确率变化，定位薄弱题型。
+    </section>
+
+    <div class="portal-foot">© 2026 在线考试系统</div>
+</div>
+
+<script th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
+<script th:src="@{/webjars/bootstrap/4.0.0/js/bootstrap.bundle.min.js}"></script>
 </body>
 </html>

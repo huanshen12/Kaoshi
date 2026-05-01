@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title>在线考试系统后台科目添加页面</title>
+    <meta content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, shrink-to-fit=no' name='viewport' />
+    <link rel="stylesheet" href="assets/css/bootstrap.min.css" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i">
+    <link rel="stylesheet" href="assets/css/ready.css" th:href="@{/assets/css/ready.css}">
+    <link rel="stylesheet" href="assets/css/admin-portal.css" th:href="@{/assets/css/admin-portal.css}">
+    <link rel="stylesheet" href="assets/css/demo.css" th:href="@{/assets/css/demo.css}">
+</head>
+<body>
+<div class="wrapper">
+    <div th:replace="commons/bar::header"></div>
+    <div th:replace="commons/bar::#sidebar(activeUri='/subject/getAll')"></div>
+
+    <div class="main-panel">
+        <div class="content">
+            <div class="container-fluid">
+                <h4 class="page-title">添加科目</h4>
+                <div class="row">
+                    <div class="col-md-6">
+                        <form th:action="@{/subject/add}" method="post">
+                            <div class="card">
+                                <div class="card-header"><strong>科目信息</strong></div>
+                                <div class="card-body">
+                                    <div class="form-group">
+                                        <label>科目名称</label>
+                                        <input type="text" class="form-control" name="subjectName" placeholder="例如：Java程序设计" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>科目代码</label>
+                                        <input type="text" class="form-control" name="subjectCode" placeholder="例如：CS101">
+                                    </div>
+                                </div>
+                                <div class="card-action">
+                                    <button class="btn btn-success" type="submit">添加</button>
+                                    <a class="btn btn-info" th:href="@{/subject/getAll}">返回</a>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div th:replace="commons/bar::footer"></div>
+    </div>
+</div>
+<script src="assets/js/core/jquery.3.2.1.min.js" th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
+</body>
+</html>

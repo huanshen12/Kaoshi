@@ -13,6 +13,11 @@ public class Question {
     private String questionOpc;
     private String questionOpd;
     private String questionOpright;
+    private Integer ownerTeacherId;
+    private String visibility;
+    private String questionSubJson;
+    private Integer subjectId;
+    private Subject subject;
 
     public Question(int questionId, String questionType, String questionCourse, String questionName, String questionOpa, String questionOpb, String questionOpc, String questionOpd, String questionOpright) {
         this.questionId = questionId;

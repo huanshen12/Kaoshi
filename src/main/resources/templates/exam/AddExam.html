@@ -1,77 +1,313 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <title>在线考试系统后台试题页面</title>
-    <meta content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, shrink-to-fit=no' name='viewport' />
-    <link rel="stylesheet" href="assets/css/bootstrap.min.css" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i">
-    <link rel="stylesheet" href="assets/css/ready.css" th:href="@{/assets/css/ready.css}">
-    <link rel="stylesheet" href="assets/css/demo.css" th:href="@{/assets/css/demo.css}">
+    <meta charset="UTF-8">
+    <title>在线考试系统后台 - 新增考试</title>
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, shrink-to-fit=no" name="viewport"/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,400,600,700,800">
+    <link rel="stylesheet" th:href="@{/assets/css/ready.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/admin-portal.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/demo.css}">
 </head>
 <body>
 <div class="wrapper">
-    <!--header-->
     <div th:replace="commons/bar::header"></div>
-
-    <!--slidebar-->
     <div th:replace="commons/bar::#sidebar(activeUri='/exam/getAllExam')"></div>
 
-    <!--main panel-->
     <div class="main-panel">
         <div class="content">
             <div class="container-fluid">
-                <h4 class="page-title">试题管理页面</h4>
-                <div class="col-md-6">
-                    <form th:action="@{/exam/addExam}" method="post">
+                <h4 class="page-title">新增考试</h4>
+                <div class="row">
+                    <div class="col-lg-6">
+                        <form id="addExamForm" th:action="@{/exam/addExam}" method="post">
+                            <div class="card">
+                                <div class="card-header"><strong>考试信息</strong></div>
+                                <div class="card-body">
+                                    <div class="form-group">
+                                        <label>考试试卷</label>
+                                        <select id="paperSelect" class="form-control" name="paperId">
+                                            <option th:each="pap:${papers}" th:text="${pap.paperName}" th:value="${pap.paperId}"></option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>考试开放开始时间（可进入）</label>
+                                        <input id="examBegins" type="datetime-local" class="form-control" name="examBegins" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>考试开放截止时间（可进入）</label>
+                                        <input id="examEnds" type="datetime-local" class="form-control" name="examEnds" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>进入后答题时长（分钟）</label>
+                                        <input id="examDurationMinutes" type="number" min="1" class="form-control" name="examDurationMinutes" placeholder="例如 90" required>
+                                        <small class="text-muted">学生在开放时间内进入后，按此时长独立倒计时。</small>
+                                    </div>
+                                                                        <div class="form-group">
+                                        <label>按年级筛选班级</label>
+                                        <select id="gradeFilter" class="form-control">
+                                            <option value="">全部年级</option>
+                                            <option th:each="g:${grades}" th:text="${g.gradeName}" th:value="${g.gradeId}"></option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>发布班级（可多选）</label>
+                                        <select id="classIds" class="form-control" name="classIds" multiple size="6" required>
+                                            <option th:each="cla:${allClasses}"
+                                                    th:text="${(cla.classeGrade != null ? cla.classeGrade + ' ' : '') + (cla.classeMajor != null ? cla.classeMajor + ' - ' : '') + cla.classeName}"
+                                                    th:value="${cla.classeId}"
+                                                    th:data-grade-id="${cla.gradeId}"></option>
+                                        </select>
+                                        <small class="text-muted">只有被选中的班级学生才可以看到并参加该考试。</small>
+                                    </div>
+                                    <div class="form-group mb-0">
+                                        <label>快速时长</label>
+                                        <div class="d-flex flex-wrap" style="gap:8px;">
+                                            <button class="btn btn-sm btn-outline-info quick-duration" data-minutes="30" type="button">30分钟</button>
+                                            <button class="btn btn-sm btn-outline-info quick-duration" data-minutes="60" type="button">1小时</button>
+                                            <button class="btn btn-sm btn-outline-info quick-duration" data-minutes="90" type="button">1.5小时</button>
+                                            <button class="btn btn-sm btn-outline-info quick-duration" data-minutes="120" type="button">2小时</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-action">
+                                <button class="btn btn-success" type="submit">添加</button>
+                                <a class="btn btn-info" th:href="@{/exam/getAllExam}">返回</a>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="col-lg-6">
                         <div class="card">
+                            <div class="card-header"><strong>模板库（本地）</strong></div>
                             <div class="card-body">
-                                <div class="form-group">
-                                    <label>考试试卷</label>
-                                    <select class="form-control" name="paperId">
-                                        <option th:each="pap:${papers}" th:text="${pap.paperName}" th:value="${pap.paperId}"></option>
-                                    </select>
+                                <div class="form-row">
+                                    <div class="col-md-6 mb-2">
+                                        <input id="tplName" type="text" class="form-control form-control-sm" placeholder="模板名，例如：Java 周测">
+                                    </div>
+                                    <div class="col-md-6 mb-2">
+                                        <button id="saveLocalTemplate" type="button" class="btn btn-sm btn-outline-primary">保存当前配置为模板</button>
+                                    </div>
                                 </div>
-                                <div class="form-group">
-                                    <label>开始时间</label>
-                                    <input type="datetime-local" class="form-control" id="opa" name="examBegins" placeholder="时间">
-                                </div>
-                                <div class="form-group">
-                                    <label >结束时间</label>
-                                    <input type="datetime-local"  class="form-control" id="opb" name="examEnds">
+                                <small class="text-muted">本地模板仅保存在当前浏览器。</small>
+                                <div class="table-responsive mt-2">
+                                    <table class="table table-sm table-bordered">
+                                        <thead>
+                                        <tr>
+                                            <th>模板名</th>
+                                            <th>时长</th>
+                                            <th>操作</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody id="localTplBody">
+                                        <tr><td colspan="3" class="text-center text-muted">暂无本地模板</td></tr>
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
                         </div>
-                        <div class="card-action">
-                            <button class="btn btn-success" th:text="添加"></button>
-                            <a class="btn btn-info" href="#" th:href="@{/exam/getAllExam}">返回</a>
+
+                        <div class="card">
+                            <div class="card-header"><strong>历史考试模板（一键复用）</strong></div>
+                            <div class="card-body">
+                                <small class="text-muted">“应用到表单”会填充试卷和答题时长；“+7天复用”会直接创建新考试。</small>
+                                <div class="table-responsive mt-2">
+                                    <table class="table table-sm table-head-bg-success">
+                                        <thead>
+                                        <tr>
+                                            <th>ID</th>
+                                            <th>试卷</th>
+                                            <th>开放窗口</th>
+                                            <th>答题时长</th>
+                                            <th>操作</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody>
+                                        <tr th:each="exa,iter:${templateExams}" th:if="${iter.index < 12}">
+                                            <td th:text="${exa.examId}"></td>
+                                            <td th:text="${exa.paper.paperName}"></td>
+                                            <td th:text="${#dates.format(exa.examBegin, 'MM-dd HH:mm')} + ' ~ ' + ${#dates.format(exa.examEnd, 'MM-dd HH:mm')}"></td>
+                                            <td th:text="${exa.examDurationMinutes} + ' 分钟'"></td>
+                                            <td>
+                                                <button type="button"
+                                                        class="btn btn-sm btn-outline-info use-server-template"
+                                                        th:data-paper-id="${exa.paperId}"
+                                                        th:data-duration="${exa.examDurationMinutes}"
+                                                        th:data-begin="${#dates.format(exa.examBegin, 'yyyy-MM-dd HH:mm:ss')}"
+                                                        th:data-end="${#dates.format(exa.examEnd, 'yyyy-MM-dd HH:mm:ss')}">应用到表单</button>
+                                                <a class="btn btn-sm btn-outline-primary"
+                                                   th:href="@{/exam/createFromTemplate(templateExamId=${exa.examId},daysShift=7)}">+7天复用</a>
+                                            </td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
                         </div>
-                    </form>
+                    </div>
                 </div>
             </div>
         </div>
+        <div th:replace="commons/bar::footer"></div>
     </div>
 </div>
 
-<!--footer-->
-<div th:replace="commons/bar::footer"></div>
-<script src="assets/js/core/jquery.3.2.1.min.js" th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
-//显示密码
+<script th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
 <script>
-    $("#selectType").change(function () {
-        var type = $(this).children('option:selected').val();
-        if(type=="z"){
-            $("#divc").hide();
-            $("#divd").hide();
+    var LOCAL_TEMPLATE_KEY = "quiz_exam_templates_v2";
+
+    function loadTemplates() {
+        try {
+            return JSON.parse(localStorage.getItem(LOCAL_TEMPLATE_KEY) || "[]");
+        } catch (e) {
+            return [];
         }
-        if(type=="x"){
-            $("#divc").hide();
-            $("#divd").hide();
+    }
+
+    function saveTemplates(items) {
+        localStorage.setItem(LOCAL_TEMPLATE_KEY, JSON.stringify(items || []));
+    }
+
+    function renderLocalTemplates() {
+        var list = loadTemplates();
+        if (!list.length) {
+            $("#localTplBody").html('<tr><td colspan="3" class="text-center text-muted">暂无本地模板</td></tr>');
+            return;
         }
-        return false;
-    })
+        var html = "";
+        list.forEach(function (tpl, idx) {
+            html += "<tr>"
+                + "<td>" + tpl.name + "</td>"
+                + "<td>" + tpl.duration + " 分钟</td>"
+                + "<td>"
+                + "<button type='button' class='btn btn-sm btn-outline-info apply-local' data-idx='" + idx + "'>应用</button> "
+                + "<button type='button' class='btn btn-sm btn-outline-danger remove-local' data-idx='" + idx + "'>删除</button>"
+                + "</td>"
+                + "</tr>";
+        });
+        $("#localTplBody").html(html);
+    }
+
+    function applyTemplate(paperId, durationMinutes) {
+        $("#paperSelect").val(String(paperId));
+        $("#examDurationMinutes").val(String(durationMinutes || 60));
+    }
+
+    function calcDurationMinutes(begin, end) {
+        var b = new Date((begin || "").replace(/-/g, "/")).getTime();
+        var e = new Date((end || "").replace(/-/g, "/")).getTime();
+        if (isNaN(b) || isNaN(e) || e <= b) {
+            return 0;
+        }
+        return Math.round((e - b) / 60000);
+    }
+
+    $(function () {
+        renderLocalTemplates();
+
+        $("#gradeFilter").on("change", function () {
+            var selectedGradeId = $(this).val();
+            var $classOptions = $("#classIds option");
+            $classOptions.each(function () {
+                var gradeId = $(this).data("grade-id");
+                if (!selectedGradeId || String(gradeId) === String(selectedGradeId)) {
+                    $(this).show();
+                } else {
+                    $(this).hide();
+                    $(this).prop("selected", false);
+                }
+            });
+        });
+
+        $("#saveLocalTemplate").on("click", function () {
+            var name = ($("#tplName").val() || "").trim();
+            var paperId = $("#paperSelect").val();
+            var duration = Number($("#examDurationMinutes").val() || 0);
+            if (!name) {
+                alert("请输入模板名");
+                return;
+            }
+            if (!duration || duration <= 0) {
+                alert("请先设置有效的答题时长");
+                return;
+            }
+            var list = loadTemplates();
+            list.unshift({name: name, paperId: paperId, duration: duration});
+            if (list.length > 20) {
+                list = list.slice(0, 20);
+            }
+            saveTemplates(list);
+            $("#tplName").val("");
+            renderLocalTemplates();
+        });
+
+        $(document).on("click", ".apply-local", function () {
+            var idx = Number($(this).data("idx"));
+            var list = loadTemplates();
+            var tpl = list[idx];
+            if (!tpl) {
+                return;
+            }
+            applyTemplate(tpl.paperId, Number(tpl.duration || 0));
+        });
+
+        $(document).on("click", ".remove-local", function () {
+            var idx = Number($(this).data("idx"));
+            var list = loadTemplates();
+            list.splice(idx, 1);
+            saveTemplates(list);
+            renderLocalTemplates();
+        });
+
+        $(".use-server-template").on("click", function () {
+            var paperId = $(this).data("paper-id");
+            var duration = Number($(this).data("duration") || 0);
+            if (!duration || duration <= 0) {
+                duration = calcDurationMinutes($(this).data("begin"), $(this).data("end"));
+            }
+            if (!duration || duration <= 0) {
+                alert("模板时长无效，请手动设置");
+                return;
+            }
+            applyTemplate(paperId, duration);
+        });
+
+        $(".quick-duration").on("click", function () {
+            var minutes = Number($(this).data("minutes"));
+            $("#examDurationMinutes").val(String(minutes));
+        });
+
+                $("#addExamForm").on("submit", function (e) {
+            var begin = $("#examBegins").val();
+            var end = $("#examEnds").val();
+            var duration = Number($("#examDurationMinutes").val() || 0);
+            if (!begin || !end) {
+                e.preventDefault();
+                alert("请输入考试开放开始和截止时间");
+                return;
+            }
+            if (new Date(end).getTime() <= new Date(begin).getTime()) {
+                e.preventDefault();
+                alert("开放截止时间必须晚于开放开始时间");
+                return;
+            }
+            if (!duration || duration <= 0) {
+                e.preventDefault();
+                alert("答题时长必须大于 0 分钟");
+                return;
+            }
+            var classIds = $("#classIds").val() || [];
+            if (!classIds.length) {
+                e.preventDefault();
+                alert("请至少选择一个发布班级");
+            }
+        });
+    });
 </script>
-
-
 </body>
 </html>
+
+
+

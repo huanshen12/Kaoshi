@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="assets/css/bootstrap.min.css" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i">
     <link rel="stylesheet" href="assets/css/ready.css" th:href="@{/assets/css/ready.css}">
+    <link rel="stylesheet" href="assets/css/admin-portal.css" th:href="@{/assets/css/admin-portal.css}">
     <link rel="stylesheet" href="assets/css/demo.css" th:href="@{/assets/css/demo.css}">
 </head>
 <body>
@@ -71,6 +72,8 @@
                                                <option th:text="判断题" th:value="${quetype.getQuestionType()}" th:if="${quetype.getQuestionType()}==${questionTypesRes}" selected></option>
                                                <option th:text="判断题" th:value="${quetype.getQuestionType()}" th:if="${quetype.getQuestionType()}!=${questionTypesRes}"></option>
                                            </u>
+                                           <option value="s" th:selected="${questionTypesRes=='s'}">主观题</option>
+                                           <option value="c" th:selected="${questionTypesRes=='c'}">组合题</option>
                                        </select>
                                    </div>
                                 </div>
@@ -109,6 +112,8 @@
                                         <td th:if="${que.questionType}=='x'" th:text="单择题"></td>
                                         <td th:if="${que.questionType}=='y'" th:text="多选题"></td>
                                         <td th:if="${que.questionType}=='z'" th:text="判断题"></td>
+                                        <td th:if="${que.questionType}=='s'" th:text="主观题"></td>
+                                        <td th:if="${que.questionType}=='c'" th:text="组合题"></td>
                                         <td th:text="${que.questionCourse}"></td>
                                         <td th:text="${#strings.abbreviate(que.questionName,10)}"></td>
                                         <td th:text="${#strings.abbreviate(que.questionOpa,10)}"></td>
@@ -172,7 +177,7 @@
         <div th:replace="commons/bar::footer"></div>
 </div>
 </div>
-//删除表单
+<!-- 删除表单 -->
 <form id="deleteClasseForm" method="post">
     <input type="hidden" name="_method" value="delete">
 </form>
@@ -199,3 +204,5 @@
 </script>
 </body>
 </html>
+
+

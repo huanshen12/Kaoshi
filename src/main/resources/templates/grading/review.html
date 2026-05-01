@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>在线考试系统后台 - 试卷批阅</title>
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, shrink-to-fit=no" name="viewport"/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,400,600,700,800">
+    <link rel="stylesheet" th:href="@{/assets/css/ready.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/admin-portal.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/demo.css}">
+    <style>
+        .review-summary {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .review-metric {
+            border: 1px solid #dbe4ef;
+            border-radius: 10px;
+            background: #fff;
+            padding: 12px 14px;
+        }
+        .review-metric small {
+            display: block;
+            color: #64748b;
+            font-size: 12px;
+        }
+        .review-metric strong {
+            display: block;
+            margin-top: 4px;
+            color: #0f172a;
+            font-size: 24px;
+            line-height: 1.1;
+        }
+        .question-card {
+            border: 1px solid #dbe4ef;
+            border-radius: 10px;
+            background: #fff;
+            padding: 14px;
+            margin-bottom: 10px;
+        }
+        .question-card--manual {
+            border-left: 4px solid #b45309;
+        }
+        .question-title {
+            margin: 0 0 8px;
+            font-size: 15px;
+            font-weight: 700;
+            color: #0f172a;
+            line-height: 1.6;
+        }
+        .answer-box {
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: #f8fafc;
+            padding: 10px 12px;
+            color: #334155;
+            white-space: pre-wrap;
+            min-height: 44px;
+        }
+        .auto-tag {
+            display: inline-flex;
+            align-items: center;
+            min-height: 26px;
+            border-radius: 999px;
+            padding: 0 9px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .auto-tag--right {
+            background: #ecfdf5;
+            color: #047857;
+            border: 1px solid #bbf7d0;
+        }
+        .auto-tag--wrong {
+            background: #fef2f2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+        @media (max-width: 992px) {
+            .review-summary {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        @media (max-width: 560px) {
+            .review-summary {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <div th:replace="commons/bar::header"></div>
+    <div th:replace="commons/bar::#sidebar(activeUri='/grading/list')"></div>
+
+    <div class="main-panel">
+        <div class="content">
+            <div class="container-fluid">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h4 class="page-title mb-0">试卷批阅</h4>
+                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/grading/list}">返回列表</a>
+                </div>
+
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-8">
+                                <h5 class="mb-1" th:text="${paper == null ? record.recordName : paper.paperName}">试卷</h5>
+                                <div class="text-muted">
+                                    学生：<span th:text="${record.student == null ? record.studentId : record.student.studentName}">学生</span>
+                                    <span class="mx-2">|</span>
+                                    考试ID：<span th:text="${record.examId}">0</span>
+                                </div>
+                            </div>
+                            <div class="col-md-4 text-md-right mt-2 mt-md-0">
+                                <span class="badge badge-warning" th:if="${reviewStatus == 'pending'}">待批阅</span>
+                                <span class="badge badge-success" th:if="${reviewStatus != 'pending'}">已批阅</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <section class="review-summary">
+                    <article class="review-metric">
+                        <small>自动批阅分</small>
+                        <strong th:text="${autoScore}">0</strong>
+                    </article>
+                    <article class="review-metric">
+                        <small>人工批阅分</small>
+                        <strong th:text="${manualScore}">0</strong>
+                    </article>
+                    <article class="review-metric">
+                        <small>总分</small>
+                        <strong th:if="${reviewStatus != 'pending'}" th:text="${record.recordScore}">0</strong>
+                        <strong th:if="${reviewStatus == 'pending'}">待批阅</strong>
+                    </article>
+                    <article class="review-metric">
+                        <small>需人工批阅</small>
+                        <strong th:text="${#lists.size(manualQuestions)}">0</strong>
+                    </article>
+                </section>
+
+                <div class="card mb-3">
+                    <div class="card-header"><strong>自动批阅内容</strong></div>
+                    <div class="card-body">
+                        <div th:each="q,qStat : ${questions}" th:if="${!q.manualRequired}" class="question-card">
+                            <p class="question-title" th:text="${qStat.count + '.（' + q.questionTypeName + '）' + q.questionName}">题目</p>
+                            <div class="row">
+                                <div class="col-md-5 mb-2">
+                                    <small class="text-muted">学生答案</small>
+                                    <div class="answer-box" th:text="${q.studentAnswer}">答案</div>
+                                </div>
+                                <div class="col-md-5 mb-2">
+                                    <small class="text-muted">标准答案</small>
+                                    <div class="answer-box" th:text="${q.correctAnswer}">标准答案</div>
+                                </div>
+                                <div class="col-md-2 mb-2">
+                                    <small class="text-muted">自动得分</small>
+                                    <div>
+                                        <span class="auto-tag auto-tag--right" th:if="${q.autoCorrect}" th:text="${q.autoScore + '/' + q.maxScore}">满分</span>
+                                        <span class="auto-tag auto-tag--wrong" th:if="${!q.autoCorrect}" th:text="${q.autoScore + '/' + q.maxScore}">0分</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="text-muted" th:if="${#lists.isEmpty(questions)}">暂无题目</div>
+                    </div>
+                </div>
+
+                <form th:action="@{/grading/save}" method="post">
+                    <input type="hidden" name="recordId" th:value="${record.recordId}">
+                    <div class="card">
+                        <div class="card-header"><strong>主观题与组合题评分</strong></div>
+                        <div class="card-body">
+                            <div th:each="q,qStat : ${manualQuestions}" class="question-card question-card--manual">
+                                <p class="question-title" th:text="${qStat.count + '.（' + q.questionTypeName + '）' + q.questionName}">题目</p>
+                                <div class="form-group">
+                                    <label>学生答案</label>
+                                    <div class="answer-box" th:text="${q.studentAnswer}">答案</div>
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group col-md-3">
+                                        <label th:text="${'得分（0-' + q.maxScore + '）'}">得分</label>
+                                        <input class="form-control" type="number" min="0"
+                                               th:attr="max=${q.maxScore}"
+                                               th:name="'score_' + ${q.questionId}"
+                                               th:value="${q.manualScore}"
+                                               required>
+                                    </div>
+                                    <div class="form-group col-md-9">
+                                        <label>批阅备注</label>
+                                        <input class="form-control"
+                                               th:name="'comment_' + ${q.questionId}"
+                                               th:value="${q.comment}"
+                                               placeholder="可选">
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-muted" th:if="${#lists.isEmpty(manualQuestions)}">这份试卷没有需要人工批阅的题目。</div>
+                        </div>
+                        <div class="card-action">
+                            <button class="btn btn-success" type="submit" th:if="${!#lists.isEmpty(manualQuestions)}">保存批阅</button>
+                            <a class="btn btn-danger" th:href="@{/grading/list}">返回</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+        <div th:replace="commons/bar::footer"></div>
+    </div>
+</div>
+
+<script th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
+</body>
+</html>

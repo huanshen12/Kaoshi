@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>试卷共享管理</title>
+    <meta content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, shrink-to-fit=no' name='viewport'/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/ready.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/admin-portal.css}">
+</head>
+<body>
+<div class="wrapper">
+    <div th:replace="commons/bar::header"></div>
+    <div th:replace="commons/bar::#sidebar(activeUri='/paper/getAllPaper')"></div>
+
+    <div class="main-panel">
+        <div class="content">
+            <div class="container-fluid">
+                <h4 class="page-title">试卷共享管理</h4>
+                <div class="col-md-8">
+                    <div class="card">
+                        <div class="card-header">
+                            <h5 class="card-title">试卷信息</h5>
+                        </div>
+                        <div class="card-body">
+                            <p><strong>试卷名称：</strong><span th:text="${paper.paperName}"></span></p>
+                            <p><strong>可见范围：</strong>
+                                <span th:text="${paper.visibility == 'shared' ? '共享' : '私有'}"></span>
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="card" th:if="${isOwner}">
+                        <div class="card-header">
+                            <h5 class="card-title">共享设置</h5>
+                        </div>
+                        <div class="card-body">
+                            <div id="shareList">
+                                <div class="share-item mb-2" th:each="share,stat:${shares}">
+                                    <div class="row align-items-center">
+                                        <div class="col-md-4">
+                                            <input type="hidden" name="teacherId" th:value="${share.teacherId}">
+                                            <span th:text="${share.teacherName}"></span>
+                                            <small class="text-muted" th:text="'(' + ${share.teacherAccount} + ')'"></small>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <select name="canEdit" class="form-control form-control-sm">
+                                                <option value="0" th:selected="${share.canEdit == 0}">仅查看</option>
+                                                <option value="1" th:selected="${share.canEdit == 1}">可编辑</option>
+                                            </select>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <button type="button" class="btn btn-sm btn-danger remove-share">移除</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <hr>
+                            <div class="row align-items-center mb-2">
+                                <div class="col-md-5">
+                                    <select id="newTeacher" class="form-control">
+                                        <option value="">选择教师</option>
+                                        <option th:each="t:${allTeachers}" th:value="${t.teacherId}" th:text="${t.teacherName + ' (' + t.teacherAccount + ')'}"></option>
+                                    </select>
+                                </div>
+                                <div class="col-md-4">
+                                    <select id="newCanEdit" class="form-control">
+                                        <option value="0">仅查看</option>
+                                        <option value="1">可编辑</option>
+                                    </select>
+                                </div>
+                                <div class="col-md-3">
+                                    <button type="button" class="btn btn-sm btn-primary" id="addShare">添加</button>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="card-action">
+                            <button class="btn btn-success" type="button" id="saveBtn">保存设置</button>
+                            <a class="btn btn-secondary" th:href="@{/paper/getAllPaper}">返回</a>
+                        </div>
+                    </div>
+
+                    <div class="card" th:unless="${isOwner}">
+                        <div class="card-body">
+                            <p class="text-muted">您不是此试卷的创建者，无法管理共享设置。</p>
+                            <a class="btn btn-secondary" th:href="@{/paper/getAllPaper}">返回</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div th:replace="commons/bar::footer"></div>
+</div>
+
+<script th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
+<script>
+    var paperId = [[${paper.paperId}]];
+
+    $("#addShare").click(function() {
+        var teacherId = $("#newTeacher").val();
+        var teacherName = $("#newTeacher option:selected").text();
+        var canEdit = $("#newCanEdit").val();
+
+        if (!teacherId) {
+            alert("请选择教师");
+            return;
+        }
+
+        var exists = false;
+        $("#shareList input[name='teacherId']").each(function() {
+            if ($(this).val() == teacherId) {
+                exists = true;
+            }
+        });
+        if (exists) {
+            alert("该教师已在共享列表中");
+            return;
+        }
+
+        var html = '<div class="share-item mb-2">' +
+            '<div class="row align-items-center">' +
+            '<div class="col-md-4">' +
+            '<input type="hidden" name="teacherId" value="' + teacherId + '">' +
+            '<span>' + teacherName + '</span>' +
+            '</div>' +
+            '<div class="col-md-4">' +
+            '<select name="canEdit" class="form-control form-control-sm">' +
+            '<option value="0"' + (canEdit == "0" ? " selected" : "") + '>仅查看</option>' +
+            '<option value="1"' + (canEdit == "1" ? " selected" : "") + '>可编辑</option>' +
+            '</select>' +
+            '</div>' +
+            '<div class="col-md-4">' +
+            '<button type="button" class="btn btn-sm btn-danger remove-share">移除</button>' +
+            '</div>' +
+            '</div>' +
+            '</div>';
+        $("#shareList").append(html);
+        $("#newTeacher").val("");
+    });
+
+    $(document).on("click", ".remove-share", function() {
+        $(this).closest(".share-item").remove();
+    });
+
+    $("#saveBtn").click(function() {
+        var shareRules = [];
+        $("#shareList .share-item").each(function() {
+            var teacherId = $(this).find("input[name='teacherId']").val();
+            var canEdit = $(this).find("select[name='canEdit']").val();
+            shareRules.push(teacherId + ":" + canEdit);
+        });
+
+        $.post("/share/paper/save", {
+            paperId: paperId,
+            shareRules: shareRules.join(",")
+        }, function(res) {
+            if (res.success) {
+                alert("保存成功");
+                location.reload();
+            } else {
+                alert("保存失败：" + (res.message || "未知错误"));
+            }
+        });
+    });
+</script>
+</body>
+</html>

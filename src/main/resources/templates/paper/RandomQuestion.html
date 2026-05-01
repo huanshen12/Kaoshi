@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en"	xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="assets/css/bootstrap.min.css" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i">
     <link rel="stylesheet" href="assets/css/ready.css" th:href="@{/assets/css/ready.css}">
+    <link rel="stylesheet" href="assets/css/admin-portal.css" th:href="@{/assets/css/admin-portal.css}">
     <link rel="stylesheet" href="assets/css/demo.css" th:href="@{/assets/css/demo.css}">
 </head>
 <body>
@@ -26,28 +27,55 @@
                     <div class="col-md-12">
                         <div class="card">
                             <div class="card-body">
-                                <div class="col-md-2 text-warning"><h5>选择课程题量</h5> </div>
+                                <div class="col-md-3 text-warning"><h5>选择科目和各题型数量</h5> </div>
                         <div class="row">
                             <div class="col-md-2"><h2><a class="btn btn-info" href="#" th:href="@{/paper/toManagerQuestion/}+${paperId}">返回</a></h2> </div>
 
-                            <form class="col-md-8" th:action="@{/paper/RandomADDQuestion/}+${paperId}">
+                            <form class="col-md-10" th:action="@{/paper/RandomADDQuestion/}+${paperId}">
                                 <div class="row">
                                 <div class="col-md-2">
                                     <div class="form-group">
+                                        <label class="mb-1">科目</label>
                                         <select class="form-control form-control-sm" name="questionCourse">
                                             <option th:each="quecou:${questionCourses}" th:if="${quecou.getQuestionCourse()}=='all'" name="questionCourse" th:text="${quecou.getQuestionCourse()}" th:value="${quecou.getQuestionCourse()}"></option>
                                             <option th:each="quecou:${questionCourses}" th:if="${quecou.getQuestionCourse()}!='all'" name="questionCourse" th:text="${quecou.getQuestionCourse()}" th:value="${quecou.getQuestionCourse()}"></option>
                                         </select>
                                     </div>
                                 </div>
-                                <div class="col-md-4">
+                                <div class="col-md-1">
                                    <div class="form-group">
-                                       <input type="text" class="form-text text-muted" id="QuesNums" name="QuesNums" placeholder="题目数量">
+                                       <label class="mb-1">单选</label>
+                                       <input type="number" class="form-control form-control-sm" name="singleCount" min="0" value="0">
+                                   </div>
+                                </div>
+                                <div class="col-md-1">
+                                   <div class="form-group">
+                                       <label class="mb-1">多选</label>
+                                       <input type="number" class="form-control form-control-sm" name="multiCount" min="0" value="0">
+                                   </div>
+                                </div>
+                                <div class="col-md-1">
+                                   <div class="form-group">
+                                       <label class="mb-1">判断</label>
+                                       <input type="number" class="form-control form-control-sm" name="judgeCount" min="0" value="0">
+                                   </div>
+                                </div>
+                                <div class="col-md-1">
+                                   <div class="form-group">
+                                       <label class="mb-1">主观</label>
+                                       <input type="number" class="form-control form-control-sm" name="subjectiveCount" min="0" value="0">
+                                   </div>
+                                </div>
+                                <div class="col-md-1">
+                                   <div class="form-group">
+                                       <label class="mb-1">组合</label>
+                                       <input type="number" class="form-control form-control-sm" name="comboCount" min="0" value="0">
                                    </div>
                                 </div>
                                 <div class="col-md-2">
                                     <div class="form-group">
-                                        <button class="btn btn-primary btn-border btn-round" th:text="生成试题"></button>
+                                        <label class="mb-1">&nbsp;</label>
+                                        <button class="btn btn-primary btn-border btn-round" th:text="生成试卷"></button>
                                     </div>
                                  </div>
                                 </div>
@@ -103,7 +131,7 @@
         <div th:replace="commons/bar::footer"></div>
 </div>
 </div>
-//删除表单
+<!-- 删除表单 -->
 <form id="deleteClasseForm" method="post">
     <input type="hidden" name="_method" value="delete">
 </form>
@@ -130,3 +158,5 @@
 </script>
 </body>
 </html>
+
+

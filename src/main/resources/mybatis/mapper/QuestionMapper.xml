@@ -3,108 +3,118 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.zhao.quiz.mapper.QuestionMapper">
-	<!--查询所有试题-->
-	<select id="queryAll" parameterType="com.zhao.quiz.domain.Question" resultType="com.zhao.quiz.domain.Question">
-		select * from question
-			<if test="questionCourse!=null">
-				<if test="questionCourse!='all'">
-					where question_course =#{questionCourse}
-					<if test="questionType!=null">
-						<if test='questionType!="k"'>
-							and question_type =#{questionType}
-						</if>
-					</if>
-				</if>
-				<if test="questionCourse=='all'">
-					<if test="questionType!=null">
-						<if test='questionType!="k"'>
-							where question_type =#{questionType}
-						</if>
-					</if>
-				</if>
-			</if>
-	</select>
-	<!--根据id查询试题-->
-	<select id="queryQuestionById" resultType="com.zhao.quiz.domain.Question">
-		select * from question where (question_id) = #{id}
-	</select>
-	<!--查询所有类型-->
-	<select id="queryAllType" resultType="com.zhao.quiz.domain.Question">
-		SELECT DISTINCT question_type FROM `question`
-	</select>
-	<!--查询所有课程-->
-	<select id="queryAllCourse" resultType="com.zhao.quiz.domain.Question">
-		SELECT DISTINCT question_course FROM `question`
-	</select>
+    <select id="queryAll" parameterType="com.zhao.quiz.domain.Question" resultType="com.zhao.quiz.domain.Question">
+        select * from question
+        <where>
+            <if test="questionCourse != null and questionCourse != ''">
+                and (#{questionCourse} = 'all' or question_course = #{questionCourse})
+            </if>
+            <if test="questionType != null and questionType != ''">
+                and (#{questionType} = 'k' or question_type = #{questionType})
+            </if>
+            <if test="visibility != null and visibility != ''">
+                and (
+                    #{visibility} = 'all'
+                    or (#{visibility} = 'private' and visibility = 'private')
+                    or (#{visibility} = 'public' and (visibility = 'public' or visibility = 'shared'))
+                )
+            </if>
+        </where>
+    </select>
 
-	<!--查询总题量-->
-	<select id="queryAllQuestionNums" resultType="Integer">
-		SELECT COUNT(*) FROM `question`
-	</select>
+    <select id="queryQuestionById" resultType="com.zhao.quiz.domain.Question">
+        select * from question where (question_id) = #{id}
+    </select>
 
-	<resultMap id="byFiledId" type="java.util.Map">
-		<result column="question_course" property="questionCourse" jdbcType="VARCHAR" />
-		<result column="count" property="count" jdbcType="INTEGER" />
-	</resultMap>
-	<!--查找每个课程对应题量-->
-	<select id="queryNumOfQuestionType" resultMap="byFiledId" >
-   		SELECT question_course,COUNT(*) as count  FROM question  GROUP BY question_course
-   </select>
+    <select id="queryAllType" resultType="com.zhao.quiz.domain.Question">
+        SELECT DISTINCT question_type FROM question
+    </select>
 
-	<!--根据试卷id和课程查找尚未对应分配试题-->
-	<select id="queryAllQueIdNotInPaperById" parameterType="com.zhao.quiz.domain.PapIdQuesCourse" resultType="com.zhao.quiz.domain.Question">
-		select
-			question_id
-				from question
-			where question_course = #{questionCourse}
-			 		and question_id not in (
-				select question_id from question_paper where paper_id = #{papid})
-	</select>
+    <select id="queryAllCourse" resultType="com.zhao.quiz.domain.Question">
+        SELECT DISTINCT question_course FROM question
+    </select>
 
-	<!--添加试题-->
-	<insert id="addQuestion">
-		insert into
-			question
-				(question_type,question_course,question_name,question_opa,question_opb,question_opc,question_opd,question_opright)
-		values
-				(#{questionType},#{questionCourse},#{questionName},#{questionOpa},#{questionOpb},#{questionOpc},#{questionOpd},#{questionOpright})
-	</insert>
+    <select id="queryAllQuestionNums" resultType="Integer">
+        SELECT COUNT(*) FROM question
+    </select>
 
-	<!--随机批量增加-->
-	<insert id="AddAllQues" parameterType="java.util.List">
-		insert into question_paper
-				(question_id,paper_id)
-			values
-				<foreach collection="list" item="item" index="index" separator=",">
-					(#{item.questionId},
-					#{item.paperId})
-				</foreach>
-	</insert>
+    <resultMap id="byFiledId" type="java.util.Map">
+        <result column="question_course" property="questionCourse" jdbcType="VARCHAR"/>
+        <result column="count" property="count" jdbcType="INTEGER"/>
+    </resultMap>
 
+    <select id="queryNumOfQuestionType" resultMap="byFiledId">
+        SELECT question_course,COUNT(*) as count FROM question GROUP BY question_course
+    </select>
 
-	<!--更改试题-->
-	<update id="editQuestion" parameterType="com.zhao.quiz.domain.Question">
-		update
-			question
-		set
-			question_type=#{questionType},question_course=#{questionCourse},question_name=#{questionName}
-			,question_opa=#{questionOpa},question_opb=#{questionOpb},question_opc=#{questionOpc},
-			question_opd=#{questionOpd},question_opright=#{questionOpright}
-		where
-			question_id = #{questionId}
-	</update>
-	<!--根据id删除-->
-	<delete id="deleteQuestionById">
-		delete from question where question_id = #{questionId}
-	</delete>
+    <select id="queryAllQueIdNotInPaperById" parameterType="com.zhao.quiz.domain.PapIdQuesCourse" resultType="com.zhao.quiz.domain.Question">
+        select *
+        from question
+        <where>
+            <if test="questionCourse != null and questionCourse != ''">
+                and (#{questionCourse} = 'all' or question_course = #{questionCourse})
+            </if>
+            <if test="questionType != null and questionType != ''">
+                and (#{questionType} = 'k' or question_type = #{questionType})
+            </if>
+            and question_id not in (
+                select question_id from question_paper where paper_id = #{papid})
+        </where>
+    </select>
 
-	<!--批量删除-->
-	<delete id="queryIdByPapQue" parameterType="java.util.Arrays">
-		delete from question_paper
-			where id in
-		<foreach collection="array" item="arr" index="no" open="("
-				 separator="," close=")">
-			#{arr}
-		</foreach>
-	</delete>
+    <insert id="addQuestion">
+        insert into question
+        (question_type,question_course,question_name,question_opa,question_opb,question_opc,question_opd,question_opright,owner_teacher_id,visibility,question_sub_json,subject_id)
+        values
+            (#{questionType},#{questionCourse},#{questionName},#{questionOpa},#{questionOpb},#{questionOpc},#{questionOpd},#{questionOpright},#{ownerTeacherId},#{visibility},#{questionSubJson},#{subjectId})
+    </insert>
+
+    <insert id="AddAllQues" parameterType="java.util.List">
+        insert into question_paper
+        (question_id,paper_id)
+        values
+        <foreach collection="list" item="item" index="index" separator=",">
+            (#{item.questionId},
+            #{item.paperId})
+        </foreach>
+    </insert>
+
+    <update id="editQuestion" parameterType="com.zhao.quiz.domain.Question">
+        update question
+        set question_type=#{questionType},question_course=#{questionCourse},question_name=#{questionName}
+          ,question_opa=#{questionOpa},question_opb=#{questionOpb},question_opc=#{questionOpc},
+            question_opd=#{questionOpd},question_opright=#{questionOpright},visibility=#{visibility},question_sub_json=#{questionSubJson},subject_id=#{subjectId}
+        where question_id = #{questionId}
+    </update>
+
+    <delete id="deleteQuestionById">
+        delete from question where question_id = #{questionId}
+    </delete>
+
+    <delete id="queryIdByPapQue" parameterType="java.util.Arrays">
+        delete from question_paper
+        where id in
+        <foreach collection="array" item="arr" index="no" open="(" separator="," close=")">
+            #{arr}
+        </foreach>
+    </delete>
+
+    <select id="queryQuestionShareByQuestionId" resultType="java.util.Map">
+        select qs.teacher_id   as teacherId,
+               qs.can_edit     as canEdit,
+               t.teacher_name  as teacherName,
+               t.teacher_account as teacherAccount
+        from question_share qs
+                 left join teacher t on qs.teacher_id = t.teacher_id
+        where qs.question_id = #{questionId}
+    </select>
+
+    <delete id="clearQuestionShare" parameterType="Integer">
+        delete from question_share where question_id = #{questionId}
+    </delete>
+
+    <insert id="addQuestionShare">
+        insert into question_share (question_id, teacher_id, can_edit)
+        values (#{questionId}, #{teacherId}, #{canEdit})
+    </insert>
 </mapper>

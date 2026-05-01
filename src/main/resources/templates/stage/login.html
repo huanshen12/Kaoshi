@@ -1,111 +1,99 @@
-<!DOCTYPE html>
-<html lang="en"	xmlns:th="http://www.thymeleaf.org">
+﻿<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!-- 上述3个meta标签*必须*放在最前面，任何其他内容都*必须*跟随其后！ -->
-    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, shrink-to-fit=no" name="viewport">
-    <meta name="description" content="">
-    <meta name="author" content="">
-    <link rel="icon" href="../../favicon.ico">
-
-    <title>在线考试系统前台</title>
-    <!-- Bootstrap core CSS -->
-    <link href="#" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}" rel="stylesheet">
+    <title>在线考试系统 - 学生登录</title>
+    <link rel="icon" th:href="@{/favicon.ico}">
+    <link rel="stylesheet" href="/assets/css/portal.css?v=20260419b" th:href="@{/assets/css/portal.css(v=20260419b)}">
 </head>
-<body>
-<div class="page-header">
-    <div class="row">
-        <div class="col-lg-8">
-            <h1 class="text-success">在线考试系统    <small>祝您考试愉快</small></h1>
-        </div>
-        <div class="col-md-2">
-            <div class="form-group input-group input-group-lg">
-                <p><a class="btn btn-lg btn-info" href="#" role="button" th:href="@{prexam/toAddStudent}">现在注册</a></p>
-            </div>
-        </div>
-        <div class="col-md-2">
-            <div class="form-group input-group input-group-lg">
-                <a th:href="@{/backLogin}"><button class="btn btn-lg btn-danger" type="submit">切换后台登录</button></a>
-            </div>
+<body class="portal-body portal-body--auth">
+<div class="portal-topbar">
+    <div class="portal-shell portal-topbar__inner">
+        <div class="portal-brand"><i class="fa-solid fa-graduation-cap"></i>在线考试系统</div>
+        <div class="portal-actions">
+            <a class="portal-button" th:href="@{/prexam/toAddStudent}">注册账号</a>
+            <a class="portal-button" th:href="@{/backLogin}">后台登录</a>
         </div>
     </div>
 </div>
-<div class="jumbotron">
-    <form action="LoginServlet" th:action="@{/foreLogin/check}" method="post" class="form-signin" style="margin-left: 40%; margin-top: 10%;">
-        <div class="row">
-            <div class="form-group col-lg-4 input-group input-group-lg">
-                <h3 class="form-signin-heading">登录考试</h3>
-            </div>
-        </div>
-        <div class="row">
-            <div class="form-group col-lg-4 input-group input-group-lg">
-                <label for="username" class="sr-only">用户名</label> <input
-                    type="text" id="username" class="form-control"
-                    placeholder="用户名" required autofocus name="studentAccount">
-            </div>
-        </div>
-        <div class="row">
-            <div class="form-group col-lg-4 input-group input-group-lg">
-                <label for="password" class="sr-only">密码</label> <input
-                    type="password" id="password" class="form-control "
-                    placeholder="密码" required name="studentPwd">
-            </div>
-        </div>
-        <div class="row">
-            <div class="form-group col-lg-2 input-group input-group-lg">
-                <button class="btn btn-lg btn-success btn-block" type="button" onclick="dologin()">登录</button>
-            </div>
-            <div class="form-group col-lg-2 input-group input-group-lg">
-                <button class="btn btn-lg btn-dark btn-block" type="reset">重置</button>
-            </div>
-        </div>
-    </form>
-    <script src="assets/js/core/jquery.3.2.1.min.js" th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
-    <script src="bootstrap/js/bootstrap.min.js" th:src="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}"></script>
-    <script th:src="@{/webjars/layer/src/layer.js}"></script>
-    <script>
-        function dologin() {
-            var username = $("#username").val();
-            if (username == "") {
-                layer.msg("用户不能为空！", {time:2000, icon:5, shift:6}, function () {
-                });
-                return;
-            }
-            var password = $("#password").val();
-            if (password == "") {
-                layer.msg("密码不能为空！", {time:2000, icon:5, shift:6}, function(){
-                });
-                return;
-            }
-            /* $("#loginForm").submit(); */
-            var loadingIndex;
-            $.post({
-                type:"POST",
-                url:"/foreCheck/check",
-                data:{
-                    "studentAccount":username,
-                    "studentPwd":password
-                },
-                //加载图标
-                beforeSend:function(){
-                    loadingIndex = layer.msg('处理中', {icon: 16});
-                },
-                success:function(result){
-                    console.log(result)
-                    layer.close(loadingIndex);
-                    if(result.success){
-                        window.location.href="indexprexam";
-                    }else{
-                        layer.msg("用户名或密码错误！", {time:2000, icon:5, shift:6}, function(){});
-                    }
-                }
-            });
-            return false;
 
+<main class="portal-auth portal-auth--student">
+    <section class="portal-auth__frame portal-auth__frame--modern portal-rise">
+        <aside class="portal-auth__aside portal-auth__aside--student">
+            <div class="portal-tag"><i class="fa-solid fa-layer-group"></i> 学生入口</div>
+            <h1>统一登录后即可进入考试流程</h1>
+            <p>登录后可查看考试安排、参与在线答题并追踪个人历史记录，支持电脑和手机访问。</p>
+            <ul>
+                <li>统一考试入口，流程更清晰。</li>
+                <li>考试后自动记录成绩与正确率。</li>
+                <li>支持手机与电脑访问。</li>
+            </ul>
+        </aside>
+
+        <div class="portal-auth__form portal-auth__form--student">
+            <div class="portal-auth__floating" aria-hidden="true">
+                <span class="portal-float-chip chip-1"><i class="fa-solid fa-clock"></i> 倒计时管控</span>
+                <span class="portal-float-chip chip-2"><i class="fa-solid fa-chart-line"></i> 成绩归档</span>
+            </div>
+            <h2 class="portal-auth__heading">学生登录</h2>
+            <p class="portal-auth__desc">请输入账号和密码进入考试系统。</p>
+            <form id="loginForm" th:action="@{/foreLogin/check}" method="post">
+                <div class="portal-field">
+                    <input type="text" id="username" class="portal-input" placeholder="请输入账号" name="studentAccount" required autofocus>
+                </div>
+                <div class="portal-field">
+                    <input type="password" id="password" class="portal-input" placeholder="请输入密码" name="studentPwd" required>
+                </div>
+                <div class="portal-auth__actions">
+                    <button class="portal-button portal-button--primary" type="button" onclick="dologin()"><i class="fa-solid fa-right-to-bracket"></i>登录</button>
+                    <button class="portal-button portal-button--ghost" type="reset">重置</button>
+                </div>
+            </form>
+        </div>
+    </section>
+</main>
+
+<div class="portal-foot">© 2026 在线考试系统</div>
+
+<script th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
+<script th:src="@{/webjars/layer/src/layer.js}"></script>
+<script>
+    function dologin() {
+        var username = $("#username").val();
+        if (username === "") {
+            layer.msg("用户不能为空", { time: 1800, icon: 5, shift: 6 });
+            return;
         }
-    </script>
-</div>
+        var password = $("#password").val();
+        if (password === "") {
+            layer.msg("密码不能为空", { time: 1800, icon: 5, shift: 6 });
+            return;
+        }
+        var loadingIndex = layer.msg("处理中...", { icon: 16, shade: 0.1, time: 0 });
+        $.post({
+            type: "POST",
+            url: "/foreCheck/check",
+            data: {
+                "studentAccount": username,
+                "studentPwd": password
+            },
+            success: function (result) {
+                layer.close(loadingIndex);
+                if (result.success) {
+                    window.location.href = "indexprexam";
+                } else {
+                    layer.msg("用户名或密码错误", { time: 1800, icon: 5, shift: 6 });
+                }
+            },
+            error: function () {
+                layer.close(loadingIndex);
+                layer.msg("登录请求失败，请重试", { time: 1800, icon: 5, shift: 6 });
+            }
+        });
+        return false;
+    }
+</script>
 </body>
 </html>

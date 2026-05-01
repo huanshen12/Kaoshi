@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 @Transactional
 @Service
@@ -85,5 +87,39 @@ public class PaperServiceImpl implements PaperService {
     @Override
     public List<QuestionPaper> paperQueryALlQuestionByIdOrderByType(Integer id) {
         return paperMapper.paperQueryALlQuestionByIdOrderByType(id);
+    }
+
+    @Override
+    public List<String> queryPaperCoursesByPaperId(Integer paperId) {
+        return paperMapper.queryPaperCoursesByPaperId(paperId);
+    }
+
+    @Override
+    public Integer querySubjectIdByPaperId(Integer paperId) {
+        Paper paper = paperMapper.queryPaperById(paperId);
+        return paper != null ? paper.getSubjectId() : null;
+    }
+
+    @Override
+    public List<Map<String, Object>> queryPaperShareByPaperId(Integer paperId) {
+        return paperMapper.queryPaperShareByPaperId(paperId);
+    }
+
+    @Override
+    public void savePaperShare(Integer paperId, List<Integer> teacherIds, Set<Integer> editableTeacherIds) {
+        if (paperId == null) {
+            return;
+        }
+        paperMapper.clearPaperShare(paperId);
+        if (teacherIds == null || teacherIds.isEmpty()) {
+            return;
+        }
+        for (Integer teacherId : teacherIds) {
+            if (teacherId == null) {
+                continue;
+            }
+            int canEdit = (editableTeacherIds != null && editableTeacherIds.contains(teacherId)) ? 1 : 0;
+            paperMapper.addPaperShare(paperId, teacherId, canEdit);
+        }
     }
 }

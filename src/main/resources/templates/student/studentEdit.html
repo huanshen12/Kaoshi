@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="assets/css/bootstrap.min.css" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i">
     <link rel="stylesheet" href="assets/css/ready.css" th:href="@{/assets/css/ready.css}">
+    <link rel="stylesheet" href="assets/css/admin-portal.css" th:href="@{/assets/css/admin-portal.css}">
     <link rel="stylesheet" href="assets/css/demo.css" th:href="@{/assets/css/demo.css}">
 </head>
 <body>
@@ -53,6 +54,13 @@
                                     <input type="password" class="form-control" id="password" name="studentPwd" th:value="${student.studentPwd}" placeholder="Password">
                                 </div>
                                 <div class="form-group">
+                                <div class="form-group">
+                                    <label>年级</label>
+                                    <select class="form-control" name="gradeId">
+                                        <option value="">请选择年级</option>
+                                        <option th:each="g:${grades}" th:selected="${g.gradeId == student.gradeId}" th:text="${g.gradeName}" th:value="${g.gradeId}"></option>
+                                    </select>
+                                </div>
                                     <!--由数据库中查询出来-->
                                     <label>班级</label>
                                     <select class="form-control" name="classeId">
@@ -61,8 +69,8 @@
                                 </div>
                             </div>
                             <div class="card-action">
-                                <button class="btn btn-success">Submit</button>
-                                <button class="btn btn-danger">Cancel</button>
+                                <button class="btn btn-success">修改</button>
+                                <button class="btn btn-danger" type="button" onclick="history.back()">取消</button>
                                 <button class="btn btn-primary btn-border btn-round showpwd">显示密码</button>
                             </div>
                         </div>
@@ -85,3 +93,4 @@
 </script>
 
 </html>
+

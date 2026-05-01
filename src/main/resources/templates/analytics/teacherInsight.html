@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>班级洞悉</title>
+    <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/ready.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/admin-portal.css}">
+    <script src="https://cdn.bootcdn.net/ajax/libs/echarts/5.4.3/echarts.min.js"></script>
+    <style>
+        .insight-wrap { padding: 18px; }
+        .filter-bar { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:16px; }
+        .filter-bar select { min-height:38px; border:1px solid #dbe2ea; border-radius:8px; padding:0 10px; min-width: 180px; }
+        .kpi { display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-bottom:16px; }
+        .kpi .card { border-radius:10px; }
+        .kpi .v { font-size:24px; font-weight:700; }
+        .grid { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+        .chart { height:260px; }
+        @media (max-width:1000px){ .kpi{grid-template-columns:repeat(2,1fr);} .grid{grid-template-columns:1fr;} }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <div th:replace="commons/bar::header"></div>
+    <div th:replace="commons/bar::#sidebar(activeUri='/analytics/teacher/insight')"></div>
+    <div class="main-panel">
+        <div class="content insight-wrap">
+            <h4 class="page-title">班级洞悉</h4>
+            <div class="filter-bar">
+                <select id="classeSelect"><option value="">请选择班级</option></select>
+                <select id="subjectIdSelect"><option value="">全部科目</option></select>
+                <select id="examSelect"><option value="">全部考试</option></select>
+                <button class="btn btn-primary btn-sm" onclick="loadData()">查询</button>
+            </div>
+
+            <div class="kpi">
+                <div class="card"><div class="card-body"><div>平均分</div><div id="avgScore" class="v">--</div></div></div>
+                <div class="card"><div class="card-body"><div>最高分</div><div id="maxScore" class="v">--</div></div></div>
+                <div class="card"><div class="card-body"><div>及格率</div><div id="passRate" class="v">--</div></div></div>
+                <div class="card"><div class="card-body"><div>风险人数</div><div id="riskCount" class="v">--</div></div></div>
+            </div>
+
+            <div class="grid">
+                <div class="card"><div class="card-header">成绩分布</div><div class="card-body"><div id="scoreDistChart" class="chart"></div></div></div>
+                <div class="card"><div class="card-header">风险名单</div><div class="card-body"><table class="table table-sm"><thead><tr><th>姓名</th><th>分数</th><th>风险</th></tr></thead><tbody id="riskTableBody"><tr><td colspan="3">暂无数据</td></tr></tbody></table></div></div>
+            </div>
+        </div>
+        <div th:replace="commons/bar::footer"></div>
+    </div>
+</div>
+
+<script th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
+<script th:src="@{/webjars/layer/src/layer.js}"></script>
+<script th:inline="javascript">
+    var classDataUrl = /*[[@{/analytics/teacher/classData}]]*/ "/analytics/teacher/classData";
+    var optionsUrl = /*[[@{/analytics/teacher/options}]]*/ "/analytics/teacher/options";
+    var scoreDistChart;
+
+    function initChart() {
+        scoreDistChart = echarts.init(document.getElementById('scoreDistChart'));
+    }
+
+    function renderScoreDist(records) {
+        var ranges = ['0-20', '21-40', '41-60', '61-80', '81-100'];
+        var counts = [0, 0, 0, 0, 0];
+        (records || []).forEach(function (r) {
+            var score = r.score || 0;
+            if (score <= 20) counts[0]++;
+            else if (score <= 40) counts[1]++;
+            else if (score <= 60) counts[2]++;
+            else if (score <= 80) counts[3]++;
+            else counts[4]++;
+        });
+        scoreDistChart.setOption({
+            xAxis: { type: 'category', data: ranges },
+            yAxis: { type: 'value' },
+            series: [{ type: 'bar', data: counts, barWidth: '50%' }]
+        });
+    }
+
+    function renderRiskTable(students) {
+        if (!students || students.length === 0) {
+            $('#riskTableBody').html('<tr><td colspan="3">暂无风险学生</td></tr>');
+            return;
+        }
+        var html = '';
+        students.forEach(function (s) {
+            html += '<tr><td>' + s.studentName + '</td><td>' + s.score + '</td><td>' + s.risk + '</td></tr>';
+        });
+        $('#riskTableBody').html(html);
+    }
+
+    function fillClassOptions(classes) {
+        var html = '<option value="">请选择班级</option>';
+        (classes || []).forEach(function (c) {
+            var name = (c.grade ? c.grade + ' ' : '') + (c.major ? c.major + ' - ' : '') + c.name;
+            html += '<option value="' + c.id + '">' + name + '</option>';
+        });
+        $('#classeSelect').html(html);
+    }
+
+    function fillSubjectOptions(subjects) {
+        var html = '<option value="">全部科目</option>';
+        (subjects || []).forEach(function (s) {
+            html += '<option value="' + s + '">' + s + '</option>';
+        });
+        $('#subjectIdSelect').html(html);
+    }
+
+    function fillSubjectIdOptions(subjects) {
+        var html = '<option value="">全部科目</option>';
+        (subjects || []).forEach(function (s) {
+            html += '<option value="' + s.id + '">' + s.name + '</option>';
+        });
+        $('#subjectIdSelect').html(html);
+    }
+
+    function fillExamOptions(exams) {
+        var html = '<option value="">全部考试</option>';
+        (exams || []).forEach(function (e) {
+            html += '<option value="' + e.id + '">' + e.name + '</option>';
+        });
+        $('#examSelect').html(html);
+    }
+
+    function optionExists($select, value) {
+        if (!value) return true;
+        return $select.find('option[value="' + value + '"]').length > 0;
+    }
+
+    function restoreSelectValue($select, value) {
+        if (value && optionExists($select, value)) {
+            $select.val(value);
+        } else {
+            $select.val('');
+        }
+    }
+
+    function loadOptions(config) {
+        config = config || {};
+        var classeId = $('#classeSelect').val();
+        var subjectId = $('#subjectIdSelect').val();
+        var params = {};
+        if (classeId) params.classeId = classeId;
+        if (subjectId) params.subjectId = subjectId;
+
+        $.getJSON(optionsUrl, params, function (res) {
+            if (res.error) {
+                layer.msg(res.error, {icon: 2});
+                return;
+            }
+            var prevClass = $('#classeSelect').val();
+            var prevSubject = $('#subjectIdSelect').val();
+            var prevExam = $('#examSelect').val();
+
+            fillClassOptions(res.classes || []);
+            fillSubjectIdOptions(res.subjectIds || []);
+            fillExamOptions(res.exams || []);
+
+            restoreSelectValue($('#classeSelect'), prevClass);
+            restoreSelectValue($('#subjectIdSelect'), config.keepSubject ? prevSubject : '');
+            restoreSelectValue($('#examSelect'), config.keepExam ? prevExam : '');
+        });
+    }
+
+    function loadData() {
+        var classeId = $('#classeSelect').val();
+        var subjectId = ($('#subjectIdSelect').val() || '').trim();
+        var examId = ($('#examSelect').val() || '').trim();
+        if (!classeId) {
+            layer.msg('请先选择班级', {icon: 0});
+            return;
+        }
+        var params = {classeId: classeId};
+        if (subjectId) params.subjectId = subjectId;
+        if (examId) params.examId = examId;
+
+        $.getJSON(classDataUrl, params, function (res) {
+            if (res.error) {
+                layer.msg(res.error, {icon: 2});
+                return;
+            }
+            $('#avgScore').text(res.avgScore || '--');
+            $('#maxScore').text(res.maxScore || '--');
+            $('#passRate').text((res.passRate || 0) + '%');
+            $('#riskCount').text((res.riskStudents || []).length);
+            renderScoreDist(res.records || []);
+            renderRiskTable(res.riskStudents || []);
+        });
+    }
+
+    $(function () {
+        initChart();
+        loadOptions();
+
+        $('#classeSelect').on('change', function () {
+            $('#subjectIdSelect').val('');
+            $('#examSelect').val('');
+            loadOptions({keepClass: true});
+        });
+
+        $('#subjectIdSelect').on('change', function () {
+            $('#examSelect').val('');
+            loadOptions({keepClass: true, keepSubject: true});
+        });
+
+        $(window).resize(function () {
+            if (scoreDistChart) scoreDistChart.resize();
+        });
+    });
+</script>
+</body>
+</html>

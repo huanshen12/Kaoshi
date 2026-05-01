@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>在线考试系统后台 - 考试成绩</title>
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, shrink-to-fit=no" name="viewport"/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,400,600,700,800">
+    <link rel="stylesheet" th:href="@{/assets/css/ready.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/admin-portal.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/demo.css}">
+    <style>
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .summary-card {
+            border: 1px solid #dbe4ef;
+            border-radius: 10px;
+            background: #fff;
+            padding: 12px 14px;
+        }
+        .summary-card small {
+            display: block;
+            color: #64748b;
+            font-size: 12px;
+        }
+        .summary-card strong {
+            display: block;
+            margin-top: 4px;
+            color: #0f172a;
+            font-size: 24px;
+            line-height: 1.1;
+        }
+        .status-badge {
+            display: inline-flex;
+            min-height: 28px;
+            align-items: center;
+            border-radius: 999px;
+            padding: 0 10px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .status-badge--pending {
+            background: #fff7ed;
+            color: #b45309;
+            border: 1px solid #fed7aa;
+        }
+        .status-badge--done {
+            background: #ecfdf5;
+            color: #047857;
+            border: 1px solid #bbf7d0;
+        }
+        .score-text {
+            color: #0f172a;
+            font-size: 18px;
+            font-weight: 800;
+        }
+        @media (max-width: 992px) {
+            .summary-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+        }
+        @media (max-width: 560px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <div th:replace="commons/bar::header"></div>
+    <div th:replace="commons/bar::#sidebar(activeUri='/record/getAllRecord')"></div>
+
+    <div class="main-panel">
+        <div class="content">
+            <div class="container-fluid">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <div>
+                        <h4 class="page-title mb-0" th:text="${summary.paperName}">考试成绩</h4>
+                        <div class="text-muted">
+                            <span th:text="'考试ID：' + ${summary.examId}">考试ID</span>
+                            <span class="mx-2">|</span>
+                            <span th:text="${summary.examBegin == null ? '未设置考试时间' : #dates.format(summary.examBegin, 'yyyy-MM-dd HH:mm')}">考试时间</span>
+                        </div>
+                    </div>
+                    <a class="btn btn-sm btn-outline-secondary" th:href="@{/record/getAllRecord}">返回记录管理</a>
+                </div>
+
+                <section class="summary-grid">
+                    <article class="summary-card">
+                        <small>提交人数</small>
+                        <strong th:text="${summary.submittedCount}">0</strong>
+                    </article>
+                    <article class="summary-card">
+                        <small>已完成批阅</small>
+                        <strong th:text="${summary.completedCount}">0</strong>
+                    </article>
+                    <article class="summary-card">
+                        <small>待批阅</small>
+                        <strong th:text="${summary.pendingCount}">0</strong>
+                    </article>
+                    <article class="summary-card">
+                        <small>平均分</small>
+                        <strong th:text="${summary.avgScore == null ? '待批阅' : summary.avgScore}">0</strong>
+                    </article>
+                </section>
+
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex flex-wrap align-items-center mb-3" style="gap:8px;">
+                            <input id="examRecordSearch" type="text" class="form-control form-control-sm" style="max-width:280px;" placeholder="搜索学生/班级/状态">
+                            <select id="examRecordPageSize" class="form-control form-control-sm" style="width:110px;">
+                                <option value="10">10/页</option>
+                                <option value="20">20/页</option>
+                                <option value="50">50/页</option>
+                            </select>
+                            <button type="button" id="examRecordExport" class="btn btn-sm btn-outline-primary">导出CSV</button>
+                        </div>
+                        <table id="examRecordTable" class="table table-head-bg-success">
+                            <thead>
+                            <tr>
+                                <th>排名</th>
+                                <th>学生</th>
+                                <th>年级班级</th>
+                                <th>状态</th>
+                                <th>自动分</th>
+                                <th>人工分</th>
+                                <th>总分</th>
+                                <th>正确率</th>
+                                <th>操作</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="rec,recStat : ${records}">
+                                <td>
+                                    <span th:if="${!rec.pending}" th:text="${recStat.count}">1</span>
+                                    <span th:if="${rec.pending}" class="text-muted">待排</span>
+                                </td>
+                                <td>
+                                    <div th:text="${rec.studentName}">学生</div>
+                                    <small class="text-muted" th:text="${rec.studentAccount}">账号</small>
+                                </td>
+                                <td>
+                                    <div th:text="${rec.gradeName == null ? '未设置年级' : rec.gradeName}">年级</div>
+                                    <small class="text-muted" th:text="${rec.classeName == null ? '未设置班级' : rec.classeName}">班级</small>
+                                </td>
+                                <td>
+                                    <span class="status-badge status-badge--pending" th:if="${rec.pending}">待批阅</span>
+                                    <span class="status-badge status-badge--done" th:if="${!rec.pending}">已完成</span>
+                                    <div th:if="${rec.manualQuestionCount != null && rec.manualQuestionCount > 0}">
+                                        <small class="text-muted" th:text="${rec.gradedManualCount + '/' + rec.manualQuestionCount + ' 题'}">0/0 题</small>
+                                    </div>
+                                </td>
+                                <td th:text="${rec.recordAutoScore == null ? 0 : rec.recordAutoScore}">0</td>
+                                <td th:text="${rec.recordManualScore == null ? 0 : rec.recordManualScore}">0</td>
+                                <td>
+                                    <span class="text-muted" th:if="${rec.pending}">待批阅</span>
+                                    <span class="score-text" th:if="${!rec.pending}" th:text="${rec.recordScore}">0</span>
+                                </td>
+                                <td th:text="${rec.recordAcc == null ? '0' : rec.recordAcc}">0</td>
+                                <td>
+                                    <a class="btn btn-sm btn-warning" th:if="${rec.pending}" th:href="@{/grading/review/}+${rec.recordId}">去批阅</a>
+                                    <a class="btn btn-sm btn-outline-info" th:if="${!rec.pending}" th:href="@{/grading/review/}+${rec.recordId}">查看详情</a>
+                                </td>
+                            </tr>
+                            <tr th:if="${#lists.isEmpty(records)}">
+                                <td colspan="9" class="text-center text-muted">暂无学生提交记录</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                        <div id="examRecordPager" class="mt-2"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div th:replace="commons/bar::footer"></div>
+    </div>
+</div>
+
+<script th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
+<script th:src="@{/assets/js/admin-table-tools.js}"></script>
+<script>
+    AdminTableTools.bindTable({
+        tableSelector: "#examRecordTable",
+        searchInputSelector: "#examRecordSearch",
+        pageSizeSelector: "#examRecordPageSize",
+        pagerSelector: "#examRecordPager",
+        exportBtnSelector: "#examRecordExport",
+        exportFileName: "exam-student-records.csv",
+        defaultPageSize: 10
+    });
+</script>
+</body>
+</html>

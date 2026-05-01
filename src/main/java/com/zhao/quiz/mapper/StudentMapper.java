@@ -27,4 +27,7 @@ public interface StudentMapper {
 
     @Delete("delete from student where student_id=#{id}")
     void deleteById(Integer id);
+
+    @Select("select * from student where classe_id=#{classeId}")
+    List<Student> queryByClasseId(Integer classeId);
 }

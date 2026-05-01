@@ -1,84 +1,305 @@
 <!DOCTYPE html>
-<html lang="en"	xmlns:th="http://www.thymeleaf.org">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="utf-8">
+    <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!-- 上述3个meta标签*必须*放在最前面，任何其他内容都*必须*跟随其后！ -->
-    <meta name="description" content="">
-    <meta name="author" content="">
-    <link rel="icon" href="../../favicon.ico">
-    <title>在线考试系统学生注册</title>
-    <!-- Bootstrap core CSS -->
-    <link href="#" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.min.css}" rel="stylesheet">
+    <title>在线考试系统 - 学生注册</title>
+    <link rel="icon" th:href="@{/favicon.ico}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.min.css}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/webjars/portal/1.0.0/portal.css}">
+    <style>
+        .reg-shell {
+            width: min(96vw, 1320px);
+            margin: 0 auto;
+            padding: 16px 14px 20px;
+            min-height: calc(100vh - 12px);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .reg-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 14px;
+            padding: 14px 16px;
+            border: 1px solid var(--portal-line);
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: var(--portal-shadow);
+        }
+
+        .reg-topbar__brand {
+            font-family: "Manrope", sans-serif;
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .reg-topbar__brand small {
+            display: block;
+            margin-top: 4px;
+            color: var(--portal-subtle);
+            font-family: "Noto Sans SC", sans-serif;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .reg-topbar__actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .reg-main {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .reg-info,
+        .reg-form {
+            border: 1px solid var(--portal-line);
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: var(--portal-shadow);
+        }
+
+        .reg-info {
+            padding: 22px;
+        }
+
+        .reg-info h1 {
+            margin: 0;
+            font-family: "Manrope", sans-serif;
+            font-size: 35px;
+            font-weight: 800;
+            line-height: 1.1;
+        }
+
+        .reg-info p {
+            margin: 12px 0 0;
+            color: var(--portal-subtle);
+            line-height: 1.8;
+            font-size: 14px;
+        }
+
+        .reg-info ul {
+            margin: 18px 0 0;
+            padding-left: 18px;
+            color: #334155;
+            line-height: 1.9;
+            font-size: 14px;
+        }
+
+        .reg-form {
+            padding: 22px;
+        }
+
+        .reg-form__title {
+            margin: 0 0 14px;
+            font-family: "Manrope", sans-serif;
+            font-size: 24px;
+            font-weight: 800;
+        }
+
+        .reg-field + .reg-field {
+            margin-top: 12px;
+        }
+
+        .reg-label {
+            margin: 0 0 6px;
+            color: #334155;
+            font-size: 13px;
+            font-weight: 700;
+            display: block;
+        }
+
+        .reg-input,
+        .reg-select {
+            width: 100%;
+            min-height: 44px;
+            border-radius: 12px;
+            border: 1px solid #d5dfec;
+            background: #fff;
+            color: #0f172a;
+            font-size: 14px;
+            padding: 0 12px;
+            outline: none;
+            transition: border-color 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .reg-input:focus,
+        .reg-select:focus {
+            border-color: #2563eb;
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+        }
+
+        .reg-gender {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-top: 4px;
+        }
+
+        .reg-gender label {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin: 0;
+            color: #334155;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        .reg-actions {
+            margin-top: 18px;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+
+        .reg-btn {
+            min-height: 42px;
+            border-radius: 12px;
+            border: 1px solid #d5dfec;
+            background: #fff;
+            color: #1f2937;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            text-decoration: none;
+        }
+
+        .reg-btn--primary {
+            border-color: transparent;
+            color: #fff;
+            background: linear-gradient(135deg, var(--portal-blue), var(--portal-blue-deep));
+        }
+
+        .reg-btn:hover {
+            text-decoration: none;
+            color: inherit;
+            transform: translateY(-1px);
+        }
+
+        .reg-btn--primary:hover {
+            color: #fff;
+        }
+
+        .reg-actions--single {
+            margin-top: 8px;
+        }
+
+        @media (max-width: 980px) {
+            .reg-main {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .reg-shell {
+                width: 100%;
+                padding: 10px 8px 16px;
+            }
+
+            .reg-topbar {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .reg-info h1 {
+                font-size: 29px;
+            }
+        }
+    </style>
 </head>
-<body>
-<div class="container">
-    <!--main panel-->
-    <div class="row">
-        <div class="col-md-3"></div>
-        <div class="col-md-8">
-            <div class="main-panel">
-                <div class="content">
-                    <div class="container">
-                        <h4 class="page-title">学生注册页面</h4>
-                        <form th:action="@{/prexam/AddStudent}" method="post">
-                            <div class="col-md-8">
-                                <div class="card">
-                                    <div class="card-body">
-                                        <div class="form-group">
-                                            <label for="name">姓名</label>
-                                            <input type="text" class="form-control" required name="studentName" id="name" placeholder="shuzhao">
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="name">账号</label>
-                                            <input type="text" class="form-control" required name="studentAccount" id="account" placeholder="数字字母">
-                                            <small id="accounthelp" class="form-text text-muted"></small>
-                                        </div>
-                                        <div class="form-check">
-                                            <label>性别</label><br>
-                                            <label class="form-radio-label">
-                                                <input class="form-radio-input" type="radio" name="studentGender" value="1">
-                                                <span class="form-radio-sign">男</span>
-                                            </label>
-                                            <label class="form-radio-label ml-3">
-                                                <input class="form-radio-input" type="radio" name="studentGender" value="0">
-                                                <span class="form-radio-sign">女</span>
-                                            </label>
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="email">邮件</label>
-                                            <input type="email" class="form-control" required id="email" name="studentEmail" placeholder="Enter Email">
-                                            <small id="emailHelp" class="form-text text-muted"></small>
-                                        </div>
-                                        <div class="form-group">
-                                            <label for="password">密码</label>
-                                            <input type="password" class="form-control" required id="password" name="studentPwd" placeholder="Password">
-                                        </div>
-                                        <div class="form-group">
-                                            <!--由数据库中查询出来-->
-                                            <label>班级</label>
-                                            <select class="form-control" name="classeId">
-                                                <option th:each="cla:${allClasees}" th:text="${cla.classeName}" th:value="${cla.classeId}"></option>
-                                            </select>
-                                        </div>
-                                    </div>
+<body class="portal-body">
+<div class="reg-shell">
+    <section class="reg-topbar portal-rise">
+        <div class="reg-topbar__brand">
+            在线考试系统
+            <small>学生注册入口</small>
+        </div>
+        <div class="reg-topbar__actions">
+            <a class="portal-button" th:href="@{/foreLogin}">返回登录</a>
+            <a class="portal-button" th:href="@{/backLogin}">后台登录</a>
+        </div>
+    </section>
 
-                                    <div class="card-action">
-                                        <button class="btn btn-success" type="submit">Submit</button>
-                                        <button class="btn btn-danger" type="reset">Cancel</button>
-                                        <button><a class="btn btn-sm btn-info" th:href="@{/foreLogin}">返回</a></button>
-                                    </div>
+    <section class="reg-main">
+        <article class="reg-info portal-rise">
+            <h1>创建学生账号</h1>
+            <p>填写基本信息后即可进入在线考试流程。注册完成后使用账号和密码登录，查看考试安排和历史成绩。</p>
+            <ul>
+                <li>账号建议使用字母与数字组合，便于记忆。</li>
+                <li>邮箱用于接收系统通知，建议填写常用邮箱。</li>
+                <li>请确保班级选择正确，避免成绩归档异常。</li>
+            </ul>
+        </article>
 
-                                </div>
-                            </div>
-                        </form>
+        <article class="reg-form portal-rise">
+            <h2 class="reg-form__title">注册信息</h2>
+            <form th:action="@{/prexam/AddStudent}" method="post">
+                <div class="reg-field">
+                    <label class="reg-label" for="name">姓名</label>
+                    <input type="text" class="reg-input" required name="studentName" id="name" placeholder="请输入姓名">
+                </div>
+                <div class="reg-field">
+                    <label class="reg-label" for="account">账号</label>
+                    <input type="text" class="reg-input" required name="studentAccount" id="account" placeholder="请输入账号(字母/数字)">
+                </div>
+                <div class="reg-field">
+                    <label class="reg-label">性别</label>
+                    <div class="reg-gender">
+                        <label><input type="radio" name="studentGender" value="1" checked><span>男</span></label>
+                        <label><input type="radio" name="studentGender" value="0"><span>女</span></label>
                     </div>
                 </div>
-        </div>
-        <div class="col-md-2"></div>
-    </div>
+                <div class="reg-field">
+                    <label class="reg-label" for="email">邮箱</label>
+                    <input type="email" class="reg-input" required id="email" name="studentEmail" placeholder="请输入邮箱">
+                </div>
+                <div class="reg-field">
+                    <label class="reg-label" for="password">密码</label>
+                    <input type="password" class="reg-input" required id="password" name="studentPwd" placeholder="请输入密码">
+                </div>
+                <div class="reg-field">
+                    <label class="reg-label" for="classeId">班级</label>
+                    <select class="reg-select" id="classeId" name="classeId">
+                        <option th:each="cla:${allClasees}" th:text="${cla.classeName}" th:value="${cla.classeId}"></option>
+                    </select>
+                </div>
+                <div class="reg-field">
+                    <label class="reg-label" for="gradeId">年级</label>
+                    <select class="reg-select" id="gradeId" name="gradeId">
+                        <option value="">请选择年级</option>
+                        <option th:each="g:${grades}" th:text="${g.gradeName}" th:value="${g.gradeId}"></option>
+                    </select>
+                </div>
+                <div class="reg-actions">
+                    <button class="reg-btn reg-btn--primary" type="submit"><i class="fa-solid fa-paper-plane"></i><span>提交注册</span></button>
+                    <button class="reg-btn" type="reset"><i class="fa-solid fa-rotate-left"></i><span>重置</span></button>
+                </div>
+                <div class="reg-actions reg-actions--single">
+                    <a class="reg-btn" th:href="@{/foreLogin}"><i class="fa-solid fa-arrow-left"></i><span>返回学生登录</span></a>
+                </div>
+            </form>
+        </article>
+    </section>
+
+    <div class="portal-foot">© 2026 在线考试系统</div>
 </div>
-</div>
+
+<script th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
+<script th:src="@{/webjars/bootstrap/4.0.0/js/bootstrap.bundle.min.js}"></script>
 </body>
 </html>

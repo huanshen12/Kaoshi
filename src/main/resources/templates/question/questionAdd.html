@@ -1,99 +1,196 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org" xmlns="http://www.w3.org/1999/html">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <title>在线考试系统后台试题页面</title>
-    <meta content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, shrink-to-fit=no' name='viewport' />
-    <link rel="stylesheet" href="assets/css/bootstrap.min.css" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i">
-    <link rel="stylesheet" href="assets/css/ready.css" th:href="@{/assets/css/ready.css}">
-    <link rel="stylesheet" href="assets/css/demo.css" th:href="@{/assets/css/demo.css}">
+    <meta charset="UTF-8">
+    <title>题库管理 - 新增试题</title>
+    <meta content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, shrink-to-fit=no' name='viewport'/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/ready.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/admin-portal.css}">
 </head>
 <body>
 <div class="wrapper">
-    <!--header-->
     <div th:replace="commons/bar::header"></div>
-
-    <!--slidebar-->
     <div th:replace="commons/bar::#sidebar(activeUri='/question/getAllQuestion')"></div>
 
-    <!--main panel-->
     <div class="main-panel">
         <div class="content">
             <div class="container-fluid">
-                <h4 class="page-title">试题管理页面</h4>
-                <div class="col-md-6">
+                <h4 class="page-title">新增试题</h4>
+                <div class="col-md-8">
                     <form th:action="@{/question/addQuestion}" method="post">
-                    <div class="card">
-                        <div class="card-body">
-                            <div class="form-group">
-                                <select class="form-control form-control-sm" name="questionCourse">
-                                    <option th:each="quecou:${questionCourses}" th:text="${quecou.getQuestionCourse()}" th:value="${quecou.getQuestionCourse()}"></option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <select id="selectType"  class="form-control form-control-sm" name="questionType">
-                                    <option th:each="quetype:${questionTypes}"  id="questionTypex" th:if="${quetype.getQuestionType()}=='x'" th:text="单选题" th:value="${quetype.getQuestionType()}"></option>
-                                    <option th:each="quetype:${questionTypes}"  id="questionTypey" th:if="${quetype.getQuestionType()}=='y'" th:text="多选题" th:value="${quetype.getQuestionType()}"></option>
-                                    <option th:each="quetype:${questionTypes}"  id="questionTypez" th:if="${quetype.getQuestionType()}=='z'" th:text="判断题" th:value="${quetype.getQuestionType()}"></option>
-                                </select>
-                            </div>
-                            <div class="form-group">
-                                <label for="name">题目</label>
-                                <input type="text" class="form-control" id="name" name="questionName" placeholder="题目">
-                            </div>
-                            <div class="form-group">
-                                <label for="name">选项A</label>
-                                <input type="text" class="form-control" id="opa" name="questionOpa" placeholder="选项内容">
-                            </div>
-                            <div class="form-group">
-                                <label for="name">选项B</label>
-                                <input type="text" class="form-control" id="opb" name="questionOpb">
-                            </div>
-                            <div id="divc" class="form-group">
-                                <label for="name">选项C</label>
-                                <input type="text" class="form-control" id="opc" name="questionOpc">
-                            </div>
-                            <div id="divd" class="form-group">
-                                <label for="name">选项D</label>
-                                <input type="text" class="form-control" id="opd" name="questionOpd">
-                            </div>
-                            <div class="form-group">
-                                <label for="name">正确答案</label>
-                                <input type="text" class="form-control" id="opright" name="questionOpright">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>所属科目 <span class="text-danger">*</span></label>
+                                    <select class="form-control" name="subjectId" id="subjectId" required>
+                                        <option value="">请选择科目</option>
+                                        <option th:each="sub:${subjects}" th:text="${sub.subjectName}" th:value="${sub.subjectId}"></option>
+                                    </select>
+                                    <input type="hidden" name="questionCourse" id="questionCourse">
+                                </div>
+                                <div class="form-group">
+                                    <label>题型</label>
+                                    <select id="selectType" class="form-control" name="questionType">
+                                        <option value="x">单选题</option>
+                                        <option value="y">多选题</option>
+                                        <option value="z">判断题</option>
+                                        <option value="s">主观题</option>
+                                        <option value="c">组合题</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>可见范围</label>
+                                    <select class="form-control" name="visibility">
+                                        <option value="private">仅自己可见</option>
+                                        <option value="public">公开</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>题干</label>
+                                    <input type="text" class="form-control" name="questionName" placeholder="输入题干" required>
+                                </div>
+                                <div id="optionA" class="form-group">
+                                    <label>选项A</label>
+                                    <input type="text" class="form-control" name="questionOpa" placeholder="选项A">
+                                </div>
+                                <div id="optionB" class="form-group">
+                                    <label>选项B</label>
+                                    <input type="text" class="form-control" name="questionOpb" placeholder="选项B">
+                                </div>
+                                <div id="optionC" class="form-group">
+                                    <label>选项C</label>
+                                    <input type="text" class="form-control" name="questionOpc" placeholder="选项C">
+                                </div>
+                                <div id="optionD" class="form-group">
+                                    <label>选项D</label>
+                                    <input type="text" class="form-control" name="questionOpd" placeholder="选项D">
+                                </div>
+                                <div id="rightAnswer" class="form-group">
+                                    <label>标准答案</label>
+                                    <input type="text" class="form-control" name="questionOpright" placeholder="例如 A / AB / T / F">
+                                </div>
+                                <div id="subJsonBlock" class="form-group" style="display:none;">
+                                    <label>组合题小问</label>
+                                    <div id="subQuestionList" class="mb-2"></div>
+                                    <button type="button" class="btn btn-sm btn-outline-primary" id="addSubQuestion">
+                                        <i class="fa fa-plus"></i> 添加小问
+                                    </button>
+                                    <input type="hidden" name="questionSubJson" id="questionSubJson">
+                                </div>
                             </div>
                         </div>
-                    </div>
                         <div class="card-action">
-                            <button class="btn btn-success" th:text="添加"></button>
-                            <button class="btn btn-danger">取消</button>
+                            <button class="btn btn-success" type="submit">添加</button>
+                            <a class="btn btn-danger" th:href="@{/question/getAllQuestion}">取消</a>
                         </div>
                     </form>
-                    </div>
-                    </div>
-                    </div>
                 </div>
             </div>
-
-    <!--footer-->
+        </div>
+    </div>
     <div th:replace="commons/bar::footer"></div>
-<script src="assets/js/core/jquery.3.2.1.min.js" th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
-//显示密码
+</div>
+
+<script th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
 <script>
-    $("#selectType").change(function () {
-        var type = $(this).children('option:selected').val();
-        if(type=="z"){
-            $("#divc").hide();
-            $("#divd").hide();
-        }
-        if(type=="x"){
-            $("#divc").hide();
-            $("#divd").hide();
-        }
-        return false;
-    })
+    var subQuestionIndex = 0;
+
+    function addSubQuestion(data) {
+        var idx = subQuestionIndex++;
+        var sub = data && data.sub ? data.sub : '';
+        var type = data && data.type ? data.type : 'x';
+        var opa = data && data.opa ? data.opa : '';
+        var opb = data && data.opb ? data.opb : '';
+        var opc = data && data.opc ? data.opc : '';
+        var opd = data && data.opd ? data.opd : '';
+        var answer = data && data.answer ? data.answer : '';
+
+        var html = '<div class="sub-question-item card p-2 mb-2" data-idx="' + idx + '" style="background:#f8f9fa; border:1px solid #dee2e6;">';
+        html += '<div class="d-flex justify-content-between align-items-center mb-2">';
+        html += '<strong>小问 ' + (idx + 1) + '</strong>';
+        html += '<button type="button" class="btn btn-sm btn-outline-danger remove-sub">×</button>';
+        html += '</div>';
+        html += '<div class="form-group"><label>小问内容</label>';
+        html += '<input type="text" class="form-control form-control-sm sub-content" value="' + sub + '" placeholder="输入小问内容"></div>';
+        html += '<div class="form-group"><label>小问类型</label>';
+        html += '<select class="form-control form-control-sm sub-type">';
+        html += '<option value="x"' + (type === 'x' ? ' selected' : '') + '>单选题</option>';
+        html += '<option value="y"' + (type === 'y' ? ' selected' : '') + '>多选题</option>';
+        html += '<option value="z"' + (type === 'z' ? ' selected' : '') + '>判断题</option>';
+        html += '<option value="s"' + (type === 's' ? ' selected' : '') + '>主观题</option>';
+        html += '</select></div>';
+        html += '<div class="sub-options" style="' + (type === 's' ? 'display:none' : '') + '">';
+        html += '<div class="form-row"><div class="col"><input type="text" class="form-control form-control-sm sub-opa" value="' + opa + '" placeholder="选项A"></div>';
+        html += '<div class="col"><input type="text" class="form-control form-control-sm sub-opb" value="' + opb + '" placeholder="选项B"></div></div>';
+        html += '<div class="form-row mt-1"><div class="col"><input type="text" class="form-control form-control-sm sub-opc" value="' + opc + '" placeholder="选项C"></div>';
+        html += '<div class="col"><input type="text" class="form-control form-control-sm sub-opd" value="' + opd + '" placeholder="选项D"></div></div>';
+        html += '</div>';
+        html += '<div class="form-group mt-1"><input type="text" class="form-control form-control-sm sub-answer" value="' + answer + '" placeholder="标准答案/参考答案"></div>';
+        html += '</div>';
+
+        $('#subQuestionList').append(html);
+    }
+
+    function updateSubJson() {
+        var arr = [];
+        $('#subQuestionList .sub-question-item').each(function () {
+            var $item = $(this);
+            var obj = {
+                sub: $item.find('.sub-content').val(),
+                type: $item.find('.sub-type').val(),
+                opa: $item.find('.sub-opa').val(),
+                opb: $item.find('.sub-opb').val(),
+                opc: $item.find('.sub-opc').val(),
+                opd: $item.find('.sub-opd').val(),
+                answer: $item.find('.sub-answer').val()
+            };
+            arr.push(obj);
+        });
+        $('#questionSubJson').val(JSON.stringify(arr));
+    }
+
+    function refreshTypeUI() {
+        var type = $("#selectType").val();
+        var choiceVisible = (type === "x" || type === "y" || type === "z");
+        $("#optionA, #optionB").toggle(choiceVisible);
+        $("#optionC, #optionD").toggle(type === "y");
+        $("#rightAnswer").toggle(type !== "c");
+        $("#subJsonBlock").toggle(type === "c");
+    }
+
+    $(function () {
+        $("#selectType").on("change", refreshTypeUI);
+        refreshTypeUI();
+
+        $('#subjectId').on('change', function() {
+            var selectedText = $(this).find('option:selected').text();
+            $('#questionCourse').val(selectedText === '请选择科目' ? '' : selectedText);
+        });
+
+        $('#addSubQuestion').on('click', function () {
+            addSubQuestion();
+        });
+
+        $(document).on('click', '.remove-sub', function () {
+            $(this).closest('.sub-question-item').remove();
+            updateSubJson();
+        });
+
+        $(document).on('change', '.sub-type', function () {
+            var $item = $(this).closest('.sub-question-item');
+            var type = $(this).val();
+            $item.find('.sub-options').toggle(type !== 's');
+        });
+
+        $(document).on('input change', '#subQuestionList input, #subQuestionList select', function () {
+            updateSubJson();
+        });
+
+        $('form').on('submit', function () {
+            updateSubJson();
+        });
+    });
 </script>
-
-
 </body>
 </html>

@@ -17,6 +17,8 @@ public interface ClasseService {
     void deleteClasseById(Integer id);
     //根据教师id查找班级是否存在
     Classe queryByTeacherId(Integer id);
+    //根据教师id查找所有班级
+    List<Classe> queryAllByTeacherId(Integer id);
     //查询class表中所有对应教师
     List<Classe> queryAllTeacherId();
     //根据id查询班级名称

@@ -7,7 +7,35 @@
     <link rel="stylesheet" href="assets/css/bootstrap.min.css" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i">
     <link rel="stylesheet" href="assets/css/ready.css" th:href="@{/assets/css/ready.css}">
+    <link rel="stylesheet" href="assets/css/admin-portal.css" th:href="@{/assets/css/admin-portal.css}">
     <link rel="stylesheet" href="assets/css/demo.css" th:href="@{/assets/css/demo.css}">
+    <style>
+        #teacherTable {
+            table-layout: fixed;
+        }
+        #teacherTable th,
+        #teacherTable td {
+            vertical-align: middle;
+        }
+        .teacher-class-cell {
+            max-width: 420px;
+            white-space: normal;
+            word-break: break-word;
+            line-height: 1.55;
+        }
+        .teacher-role-cell {
+            white-space: nowrap;
+            min-width: 72px;
+        }
+        .teacher-actions-cell {
+            width: 140px;
+            min-width: 140px;
+            white-space: nowrap;
+        }
+        .teacher-actions-cell .btn + .btn {
+            margin-left: 6px;
+        }
+    </style>
 </head>
 <body>
 <div class="wrapper">
@@ -27,13 +55,25 @@
                         <div><h2><a class="btn btn-success" href="emp" th:href="@{/teacher/toAddTeacher}">教师添加</a></h2> </div>
                         <div class="card">
                             <div class="card-body">
-                                <table class="table table-head-bg-success">
+                                <div class="d-flex flex-wrap align-items-center mb-3" style="gap:8px;">
+                                    <input id="teacherSearch" type="text" class="form-control form-control-sm" style="max-width:260px;" placeholder="搜索姓名/账号/邮箱">
+                                    <select id="teacherPageSize" class="form-control form-control-sm" style="width:110px;">
+                                        <option value="10">10/页</option>
+                                        <option value="20">20/页</option>
+                                        <option value="50">50/页</option>
+                                    </select>
+                                    <button type="button" id="teacherExport" class="btn btn-sm btn-outline-primary">导出CSV</button>
+                                </div>
+                                <table id="teacherTable" class="table table-head-bg-success">
                                     <thead>
                                     <tr>
                                         <th scope="col">#</th>
                                         <th scope="col">姓名</th>
                                         <th scope="col">账号</th>
                                         <th scope="col">邮箱</th>
+                                        <th scope="col">专业方向</th>
+                                        <th scope="col">主授科目</th>
+                                        <th scope="col">任教安排</th>
                                         <th scope="col">密码</th>
                                         <th scope="col">权力</th>
                                         <th scope="col">操作</th>
@@ -45,27 +85,29 @@
                                         <td>[[${tea.teacherName}]]</td>
                                         <td th:text="${tea.teacherAccount}"></td>
                                         <td th:text="${#strings.abbreviate(tea.teacherEmail,15)}"></td>
-                                        <td th:text="${tea.teacherPwd}"></td>
-                                        <td th:text="${tea.power}==0?'普通':'管理员'"></td>
-                                        <td>
-                                            <!--判断是管理员否-->
-                                            <u th:if="${session.logerd.power==0}">
-                                                <u th:if="${session.logerd.teacherId==tea.teacherId}">
-                                                    <a class="btn btn-sm btn-info" th:href="@{/teacher/}+${tea.teacherId}">编辑</a>
-                                                </u>
+                                        <td th:text="${tea.teacherMajor} ?: '-'"></td>
+                                        <td th:text="${tea.subject != null ? tea.subject.subjectName : '-'}"></td>
+                                        <td class="teacher-class-cell" th:title="${tea.teachClasses}" th:text="${#strings.isEmpty(tea.teachClasses) ? '-' : tea.teachClasses}"></td>
+                                        <td>******</td>
+                                        <td class="teacher-role-cell" th:text="${tea.power}==0?'普通教师':'管理员'"></td>
+                                        <td class="teacher-actions-cell">
+                                            <u th:if="${session.logerd.power==1}">
+                                                <a class="btn btn-sm btn-info" th:href="@{/teacher/}+${tea.teacherId}">编辑</a>
+                                            </u>
+                                            <u th:if="${session.logerd.power==0 and session.logerd.teacherId!=tea.teacherId}">
+                                                <span class="text-muted">-</span>
+                                            </u>
+                                            <u th:if="${session.logerd.power==0 and session.logerd.teacherId==tea.teacherId}">
+                                                <span class="text-muted">-</span>
                                             </u>
                                             <u th:if="${session.logerd.power==1}">
-                                                    <a class="btn btn-sm btn-info" th:href="@{/teacher/}+${tea.teacherId}">编辑</a>
-                                            </u>
-                                            <!--判断教师是否是班主任，若是则不可删除-->
-                                            <u th:if="${session.logerd.power==1}">
-                                                <button th:attr="del_uri=@{/teacher/deleteTeacher/}+${tea.teacherId}" class="btn btn-sm btn-danger deleteBtn" th:if="!${teaId.contains(tea.teacherId)}">删除</button>
-                                                <button th:attr="del_uri=@{/teacher/deleteTeacher/}+${tea.teacherId}" class="btn btn-sm btn-danger deleteBtn" th:if="${teaId.contains(tea.teacherId)}" disabled>删除</button>
+                                                <button th:attr="del_uri=@{/teacher/deleteTeacher/}+${tea.teacherId}" class="btn btn-sm btn-danger deleteBtn">删除</button>
                                             </u>
                                         </td>
                                     </tr>
                                     </tbody>
                                 </table>
+                                <div id="teacherPager" class="mt-2"></div>
                             </div>
                         </div>
                     </div>
@@ -76,21 +118,32 @@
         <div th:replace="commons/bar::footer"></div>
 </div>
 </div>
-//删除表单
+<!-- 删除表单 -->
 <form id="deleteTeacherForm" method="post">
     <input type="hidden" name="_method" value="delete">
 </form>
 <!--映入jquery，src-->
 <script src="assets/js/core/jquery.3.2.1.min.js" th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
 <script th:src="@{/webjars/layer/src/layer.js}"></script>
+<script th:src="@{/assets/js/admin-table-tools.js}"></script>
 <script>
+    AdminTableTools.bindTable({
+        tableSelector: "#teacherTable",
+        searchInputSelector: "#teacherSearch",
+        pageSizeSelector: "#teacherPageSize",
+        pagerSelector: "#teacherPager",
+        exportBtnSelector: "#teacherExport",
+        exportFileName: "teachers.csv",
+        defaultPageSize: 10
+    });
+
     //删除指定id教师
     $(".deleteBtn").click(function () {
         //获取uri
         // $(this).attr("del_uri")
         //提交表单
         // $("#deleteTeacherForm").attr("action",$(this).attr("del_uri")).submit();
-        if(confirm("确实要删除吗？")){
+        if(confirm("确定要删除该教师吗？删除后会解除其任教班级、授权科目和班主任关系。")){
             //提交表单
             $("#deleteTeacherForm").attr("action",$(this).attr("del_uri")).submit();
             layer.msg("删除成功", {time:2000, icon:6});
@@ -117,3 +170,6 @@
 </script>
 </body>
 </html>
+
+
+

@@ -21,7 +21,11 @@ public interface ClasseMapper {
 
     Classe queryByTeacherId(Integer id);
 
+    List<Classe> queryAllByTeacherId(Integer id);
+
     List<Classe> queryAllTeacherId();
 
     Classe queryClaNameById(int claId);
+
+    void clearAdvisorByTeacherId(Integer teacherId);
 }

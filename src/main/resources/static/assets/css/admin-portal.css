@@ -1,0 +1,272 @@
+body {
+    background: #f2f5fa;
+    color: #1f2937;
+}
+
+.wrapper {
+    min-height: 100vh;
+}
+
+.main-header {
+    border-bottom: 1px solid #dbe3ee;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06);
+}
+
+.logo-header {
+    background: linear-gradient(165deg, #1d3b8f 0%, #2456d3 70%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.admin-brand h5 {
+    margin: 0;
+    color: #fff;
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: 0.2px;
+}
+
+.admin-brand h5 small {
+    margin-left: 6px;
+    color: rgba(255, 255, 255, 0.8);
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.navbar-header {
+    background: #ffffff;
+}
+
+.admin-topline {
+    min-height: 55px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.admin-kicker {
+    color: #1e3a8a;
+    font-size: 13px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.admin-sub {
+    margin-left: 10px;
+    color: #64748b;
+    font-size: 12px;
+}
+
+.admin-topline__right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.admin-role {
+    min-height: 32px;
+    padding: 0 10px;
+    border-radius: 999px;
+    border: 1px solid #cfe1f9;
+    background: #eaf3ff;
+    color: #1d4ed8;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.admin-role--super {
+    border-color: #cfeadf;
+    background: #edf9f2;
+    color: #0f766e;
+}
+
+.admin-name {
+    color: #334155;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.admin-logout {
+    border-radius: 10px;
+    padding: 6px 12px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.sidebar {
+    background: #0f172a;
+    border-right: 1px solid #111d35;
+}
+
+.sidebar .sidebar-wrapper {
+    padding-top: 55px;
+}
+
+.sidebar .nav .nav-item a {
+    margin: 2px 10px;
+    border-radius: 10px;
+    color: #c0cedf;
+    transition: all 0.18s ease;
+}
+
+.sidebar .nav .nav-item a i {
+    color: #9fb4d0;
+}
+
+.sidebar .nav .nav-item.active a,
+.sidebar .nav .nav-item a:hover {
+    background: #1e293b;
+    color: #fff;
+}
+
+.sidebar .nav .nav-item.active a i,
+.sidebar .nav .nav-item a:hover i {
+    color: #60a5fa;
+}
+
+.main-panel {
+    background: transparent;
+}
+
+.content {
+    padding: 18px 14px 8px;
+}
+
+.page-title {
+    margin: 0 0 12px;
+    color: #0f172a;
+    font-size: 24px;
+    font-weight: 800;
+}
+
+.card {
+    border: 1px solid #dbe4ef;
+    border-radius: 14px;
+    box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
+}
+
+.card .card-body {
+    padding: 14px;
+}
+
+.table {
+    margin-bottom: 0;
+}
+
+.table.table-head-bg-success thead tr th {
+    border-top: 0;
+    border-bottom: 1px solid #dbe4ef;
+    background: #f5f8fd;
+    color: #334155;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.table td {
+    border-top: 1px solid #edf2f7;
+    color: #1f2937;
+    font-size: 13px;
+    vertical-align: middle;
+}
+
+.btn.btn-success,
+.btn.btn-info,
+.btn.btn-primary,
+.btn.btn-danger,
+.btn.btn-warning {
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.btn.btn-success {
+    background: #0f766e;
+    border-color: #0f766e;
+}
+
+.btn.btn-info {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+}
+
+.btn.btn-primary {
+    background: #2456d3;
+    border-color: #2456d3;
+}
+
+.btn.btn-danger {
+    background: #b42318;
+    border-color: #b42318;
+}
+
+.btn.btn-warning {
+    background: #b45309;
+    border-color: #b45309;
+    color: #fff;
+}
+
+.form-control,
+.form-control-sm {
+    border: 1px solid #d0dceb;
+    border-radius: 10px;
+    color: #1f2937;
+}
+
+.pagination .page-link {
+    border-radius: 8px;
+    margin: 0 2px;
+    border: 1px solid #d5deeb;
+    color: #1d4ed8;
+}
+
+.pagination .page-item.active .page-link {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #fff;
+}
+
+.footer {
+    border-top: 1px solid #dbe3ee;
+    background: #ffffff;
+}
+
+.footer .nav .nav-link {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.footer .copyright {
+    color: #64748b;
+    font-size: 12px;
+}
+
+@media (max-width: 991px) {
+    .admin-sub {
+        display: none;
+    }
+
+    .admin-topline {
+        min-height: 58px;
+    }
+
+    .sidebar .sidebar-wrapper {
+        padding-top: 0;
+    }
+}
+
+@media (max-width: 767px) {
+    .content {
+        padding: 10px 8px 8px;
+    }
+
+    .page-title {
+        font-size: 20px;
+    }
+}

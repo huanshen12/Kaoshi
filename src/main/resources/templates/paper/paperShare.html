@@ -1,0 +1,94 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>试卷共享设置</title>
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, shrink-to-fit=no" name="viewport" />
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/ready.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/admin-portal.css}">
+</head>
+<body>
+<div class="wrapper">
+    <div th:replace="commons/bar::header"></div>
+    <div th:replace="commons/bar::#sidebar(activeUri='/paper/getAllPaper')"></div>
+
+    <div class="main-panel">
+        <div class="content">
+            <div class="container-fluid">
+                <h4 class="page-title">试卷共享设置</h4>
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="mb-2" th:text="${paper.paperName}">试卷名称</h5>
+                        <div class="text-muted mb-3">试卷科目：<span th:text="${paperCoursesText}">未配置科目</span></div>
+
+                        <form th:action="@{/paper/saveShare}" method="post">
+                            <input type="hidden" name="paperId" th:value="${paper.paperId}">
+                            <table class="table table-bordered table-hover">
+                                <thead>
+                                <tr>
+                                    <th style="width: 80px;">共享</th>
+                                    <th>教师</th>
+                                    <th>账号</th>
+                                    <th>任教科目</th>
+                                    <th style="width: 120px;">可编辑</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:if="${#lists.isEmpty(teacherRows)}">
+                                    <td colspan="5" class="text-center text-muted">暂无可共享教师</td>
+                                </tr>
+                                <tr th:each="row : ${teacherRows}">
+                                    <td>
+                                        <input type="checkbox" name="teacherIds"
+                                               th:value="${row.teacher.teacherId}"
+                                               th:checked="${selectedTeacherIds.contains(row.teacher.teacherId)}"
+                                               onchange="onShareToggle(this)">
+                                    </td>
+                                    <td th:text="${row.teacher.teacherName}">教师姓名</td>
+                                    <td th:text="${row.teacher.teacherAccount}">teacher001</td>
+                                    <td th:text="${row.subjects == null || #strings.isEmpty(row.subjects) ? '未配置' : row.subjects}">科目</td>
+                                    <td>
+                                        <input type="checkbox" name="editableTeacherIds"
+                                               th:value="${row.teacher.teacherId}"
+                                               th:checked="${editableTeacherIds.contains(row.teacher.teacherId)}">
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                            <div class="text-muted mb-3">说明：勾选“共享”后，老师可查看该试卷；同时勾选“可编辑”则可共同维护该试卷。</div>
+                            <button class="btn btn-success" type="submit">保存共享设置</button>
+                            <a class="btn btn-secondary" th:href="@{/paper/getAllPaper}">返回</a>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div th:replace="commons/bar::footer"></div>
+    </div>
+</div>
+
+<script th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
+<script>
+    function onShareToggle(shareCheckbox) {
+        var tr = shareCheckbox.closest('tr');
+        var editBox = tr.querySelector('input[name="editableTeacherIds"]');
+        if (!shareCheckbox.checked && editBox) {
+            editBox.checked = false;
+        }
+    }
+
+    $(function () {
+        $("input[name='editableTeacherIds']").on('change', function () {
+            if (this.checked) {
+                var tr = this.closest('tr');
+                var shareBox = tr.querySelector('input[name="teacherIds"]');
+                if (shareBox) {
+                    shareBox.checked = true;
+                }
+            }
+        });
+    });
+</script>
+</body>
+</html>

@@ -1,164 +1,508 @@
-<!DOCTYPE html>
-<html lang="en"	xmlns:th="http://www.thymeleaf.org">
+﻿<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <title>在线考试系统后台首页</title>
-    <meta content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, shrink-to-fit=no' name='viewport' />
-    <link rel="stylesheet" href="assets/css/bootstrap.min.css" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i">
-    <link rel="stylesheet" href="assets/css/ready.css" th:href="@{/assets/css/ready.css}">
-    <link rel="stylesheet" href="assets/css/demo.css" th:href="@{/assets/css/demo.css}">
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, shrink-to-fit=no">
+    <title>在线考试系统 - 后台首页</title>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/assets/css/ready.css}">
+    <link rel="stylesheet" href="assets/css/admin-portal.css" th:href="@{/assets/css/admin-portal.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/demo.css}">
+    <style>
+        :root {
+            --bg: #ffffff;
+            --card: #ffffff;
+            --line: #e3e9f1;
+            --line-strong: #d8e1ec;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --primary: #2f5fae;
+            --success: #2f7c89;
+            --warn: #8e6d42;
+        }
+
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+        }
+
+        .wrapper {
+            min-height: 100vh;
+            display: flex;
+        }
+
+        #sidebar {
+            width: 260px;
+            min-width: 260px;
+            max-width: 260px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 100vh;
+            z-index: 30;
+        }
+
+        header {
+            position: fixed;
+            left: 260px;
+            right: 0;
+            top: 0;
+            z-index: 40;
+        }
+
+        .main-panel {
+            margin-left: 260px;
+            width: calc(100% - 260px);
+            min-height: 100vh;
+            padding-top: 0;
+        }
+
+        .main-panel .content {
+            margin-top: 55px;
+            padding: 18px 16px 10px;
+        }
+
+        .block {
+            background: var(--card);
+            border: 1px solid var(--line);
+            border-radius: 6px;
+            margin-bottom: 12px;
+        }
+
+        .headline {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+        }
+
+        .headline h2 {
+            margin: 0;
+            font-size: 23px;
+            font-weight: 700;
+        }
+
+        .headline p {
+            margin: 5px 0 0;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .badge-role {
+            font-size: 12px;
+            color: #334155;
+            border: 1px solid var(--line);
+            border-radius: 999px;
+            padding: 5px 10px;
+            white-space: nowrap;
+            background: #f8fafc;
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 0;
+            margin-bottom: 12px;
+            border: 1px solid var(--line-strong);
+            border-radius: 6px;
+            background: #fff;
+            overflow: hidden;
+        }
+
+        .metric {
+            background: transparent;
+            border: 0;
+            border-right: 1px solid var(--line-strong);
+            padding: 12px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            min-height: 86px;
+        }
+
+        .metric:last-child {
+            border-right: 0;
+        }
+
+        .metric .name {
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .metric .num {
+            margin-top: 4px;
+            font-size: 32px;
+            line-height: 1;
+            font-weight: 700;
+            font-family: inherit;
+        }
+
+        .metric .ico {
+            width: 30px;
+            height: 30px;
+            border-radius: 4px;
+            display: grid;
+            place-items: center;
+            color: var(--primary);
+            font-size: 14px;
+            background: #eef3fc;
+        }
+
+        .m2 .ico { color: var(--success); background: #edf6f7; }
+        .m3 .ico { color: var(--warn); background: #f5f2ed; }
+
+        .quick {
+            padding: 12px;
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 10px;
+        }
+
+        .qitem {
+            text-decoration: none;
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            padding: 12px;
+            color: #1f2937;
+            background: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .qitem:hover {
+            color: #1f2937;
+            border-color: #c8d4e3;
+            background: #f9fbff;
+        }
+
+        .qitem i {
+            color: #334155;
+            width: 18px;
+            text-align: center;
+        }
+
+        .qitem .tt {
+            font-size: 14px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .qitem .st {
+            font-size: 12px;
+            color: var(--muted);
+            margin: 2px 0 0;
+        }
+
+        .panel-head {
+            border-bottom: 1px solid var(--line);
+            padding: 10px 12px;
+        }
+
+        .panel-head h3 {
+            margin: 0;
+            font-size: 17px;
+            font-weight: 700;
+        }
+
+        .panel-head p {
+            margin: 4px 0 0;
+            color: var(--muted);
+            font-size: 12px;
+        }
+
+        .table-wrap {
+            padding: 0 10px 10px;
+        }
+
+        .rank {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border: 1px solid var(--line);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .rank th {
+            background: #0f766e;
+            color: #fff;
+            font-size: 12px;
+            font-weight: 600;
+            padding: 9px;
+        }
+
+        .rank td {
+            padding: 9px;
+            font-size: 13px;
+            border-top: 1px solid #edf2f7;
+            color: #1f2937;
+            background: #fff;
+        }
+
+        .rank tr:nth-child(even) td {
+            background: #f9fbfd;
+        }
+
+        .empty {
+            text-align: center;
+            color: var(--muted);
+            font-size: 13px;
+            padding: 14px;
+        }
+
+        .tips {
+            margin: 0;
+            padding: 10px 18px 12px;
+            color: #374151;
+            font-size: 13px;
+            line-height: 1.8;
+        }
+
+        @media (max-width: 992px) {
+            #sidebar {
+                width: 80px;
+                min-width: 80px;
+                max-width: 80px;
+            }
+
+            header {
+                left: 80px;
+            }
+
+            .main-panel {
+                margin-left: 80px;
+                width: calc(100% - 80px);
+            }
+
+            .stats,
+            .quick {
+                grid-template-columns: 1fr;
+            }
+
+            .metric {
+                border-right: 0;
+                border-bottom: 1px solid var(--line-strong);
+            }
+
+            .metric:last-child {
+                border-bottom: 0;
+            }
+        }
+
+        @media (max-width: 576px) {
+            #sidebar {
+                display: none;
+            }
+
+            header {
+                left: 0;
+            }
+
+            .main-panel {
+                margin-left: 0;
+                width: 100%;
+                padding-top: 64px;
+            }
+
+            .content {
+                padding: 10px 8px 8px;
+            }
+
+            .headline {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .headline h2 {
+                font-size: 20px;
+            }
+        }
+    </style>
 </head>
 <body>
 <div class="wrapper">
-    <!--header-->
-    <div th:replace="commons/bar::header"></div>
-    <!--slidebar-->
-    <div th:replace="commons/bar::#sidebar"></div>
-    <!--main-->
+    <div id="sidebar" th:replace="commons/bar::#sidebar(activeUri='/index')"></div>
+    <header th:replace="commons/bar::header"></header>
+
     <div class="main-panel">
         <div class="content">
             <div class="container-fluid">
-                <div class="row">
-                    <div class="col-md-3">
-                        <div class="card card-stats card-warning">
-                            <div class="card-body ">
-                                <div class="row">
-                                    <div class="col-5">
-                                        <div class="icon-big text-center">
-                                            <i class="la la-users"></i>
-                                        </div>
-                                    </div>
-                                    <div class="col-7 d-flex align-items-center">
-                                        <div class="numbers">
-                                            <p class="card-category">学生和教师</p>
-                                            <h4 class="card-title" th:text="${alllogers}"></h4>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                <section class="block headline">
+                    <div>
+                        <h2>考试管理总览</h2>
+                        <p>欢迎回来，今日可从快捷入口继续维护题库、考试和记录。</p>
                     </div>
-                    <div class="col-md-3">
-                        <div class="card card-stats card-success">
-                            <div class="card-body ">
-                                <div class="row">
-                                    <div class="col-5">
-                                        <div class="icon-big text-center">
-                                            <i class="la la-bar-chart"></i>
-                                        </div>
-                                    </div>
-                                    <div class="col-7 d-flex align-items-center">
-                                        <div class="numbers">
-                                            <p class="card-category">总计试题</p>
-                                            <h4 class="card-title" th:text="${allQues}"></h4>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                    <div class="badge-role" th:if="${session.logerd != null}">
+                        当前用户：<span th:text="${session.logerd.teacherName}"></span>
+                        <span th:if="${session.logerd.power == 1}">（管理员）</span>
+                        <span th:if="${session.logerd.power == 0}">（教师）</span>
                     </div>
-                    <div class="col-md-3">
-                        <div class="card card-stats card-primary">
-                            <div class="card-body ">
-                                <div class="row">
-                                    <div class="col-5">
-                                        <div class="icon-big text-center">
-                                            <i class="la la-check-circle"></i>
-                                        </div>
-                                    </div>
-                                    <div class="col-7 d-flex align-items-center">
-                                        <div class="numbers">
-                                            <p class="card-category">共有试卷</p>
-                                            <h4 class="card-title" th:text="${allPaps}"></h4>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
+                </section>
+
+                <section class="stats">
+                    <article class="metric m1">
+                        <div>
+                            <div class="name">学生与教师总数</div>
+                            <div class="num" th:text="${alllogers}">0</div>
                         </div>
+                        <div class="ico"><i class="fa-solid fa-users"></i></div>
+                    </article>
+                    <article class="metric m2">
+                        <div>
+                            <div class="name">题库总题量</div>
+                            <div class="num" th:text="${allQues}">0</div>
+                        </div>
+                        <div class="ico"><i class="fa-solid fa-file-circle-question"></i></div>
+                    </article>
+                    <article class="metric m3">
+                        <div>
+                            <div class="name">试卷总数</div>
+                            <div class="num" th:text="${allPaps}">0</div>
+                        </div>
+                        <div class="ico"><i class="fa-solid fa-book-open"></i></div>
+                    </article>
+                </section>
+
+                <section class="block">
+                    <div class="panel-head">
+                        <h3>快捷入口</h3>
+                        <p>常用功能可直接从首页进入</p>
                     </div>
-                </div>
+                    <div class="quick">
+                        <a class="qitem" th:href="@{/student/getAllStudent}">
+                            <i class="fa-solid fa-user-graduate"></i>
+                            <div>
+                                <p class="tt">学生管理</p>
+                                <p class="st">查看与维护学生信息</p>
+                            </div>
+                        </a>
+                        <a class="qitem" th:href="@{/teacher/getAllTeacher}">
+                            <i class="fa-solid fa-chalkboard-user"></i>
+                            <div>
+                                <p class="tt">教师管理</p>
+                                <p class="st">维护教师账号与信息</p>
+                            </div>
+                        </a>
+                        <a class="qitem" th:href="@{/question/getAllQuestion}">
+                            <i class="fa-solid fa-list-check"></i>
+                            <div>
+                                <p class="tt">题库管理</p>
+                                <p class="st">新增与编辑题目</p>
+                            </div>
+                        </a>
+                        <a class="qitem" th:href="@{/paper/getAllPaper}">
+                            <i class="fa-solid fa-file-lines"></i>
+                            <div>
+                                <p class="tt">试卷管理</p>
+                                <p class="st">组卷与维护试卷</p>
+                            </div>
+                        </a>
+                        <a class="qitem" th:href="@{/exam/getAllExam}">
+                            <i class="fa-solid fa-calendar-days"></i>
+                            <div>
+                                <p class="tt">考试管理</p>
+                                <p class="st">安排考试场次</p>
+                            </div>
+                        </a>
+                        <a class="qitem" th:href="@{/record/getAllRecord}">
+                            <i class="fa-solid fa-chart-column"></i>
+                            <div>
+                                <p class="tt">记录管理</p>
+                                <p class="st">查看成绩与分析</p>
+                            </div>
+                        </a>
+                    </div>
+                </section>
 
                 <div class="row">
-                    <div class="col-md-3">
-                        <div class="card">
-                            <div class="card-header">
-                                <h4 class="card-title">公告</h4>
-                                <p class="card-category">在线考试系统欢迎你的到来</p>
+                    <div class="col-lg-6">
+                        <section class="block">
+                            <div class="panel-head">
+                                <h3>高分榜</h3>
+                                <p>按分数排序，展示前 5 条</p>
                             </div>
-                            <div class="card-body">
-                                <div id="task-complete" class="chart-circle mt-4 mb-3"></div>
-                            </div>
-                            <div class="card-footer">
-                                <div class="legend"><i class="la la-circle text-primary"></i>Mr.zhao 2020年1月22日</div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="col-md-6">
-                        <div class="card">
-                                <div class="card-header ">
-                                <h4 class="card-title">榜单</h4>
-                                <p class="card-category">高分高正确率</p>
-                            </div>
-                            <div class="card-body">
-                                <table class="table table-head-bg-success table-striped table-hover">
+                            <div class="table-wrap">
+                                <table class="rank" th:if="${ScoreHStu != null and #lists.size(ScoreHStu) > 0}">
                                     <thead>
                                     <tr>
-                                        <th scope="col">#</th>
-                                        <th scope="col">姓名</th>
-                                        <th scope="col">考试</th>
-                                        <th scope="col">最高分数</th>
-                                        <th scope="col">最高正确率</th>
+                                        <th>#</th>
+                                        <th>姓名</th>
+                                        <th>考试</th>
+                                        <th>分数</th>
                                     </tr>
                                     </thead>
                                     <tbody>
-                                    <tr>
-                                        <td>1</td>
-                                        <td th:text="${ScoreHStu.get(0).student.studentName}"></td>
-                                        <td th:text="${ScoreHStu.get(0).recordName}"></td>
-                                        <td th:text="${ScoreHStu.get(0).recordScore}"></td>
-                                        <td>/</td>
-                                    </tr>
-                                    <tr>
-                                        <td>2</td>
-                                        <td th:text="${ScoreHStu.get(1).student.studentName}"></td>
-                                        <td th:text="${ScoreHStu.get(1).recordName}"></td>
-                                        <td th:text="${ScoreHStu.get(1).recordScore}"></td>
-                                        <td>/</td>
-                                    </tr>
-                                    <tr>
-                                        <td>3</td>
-                                        <td th:text="${AccHStu.get(0).student.studentName}"></td>
-                                        <td th:text="${AccHStu.get(0).recordName}"></td>
-                                        <td>/</td>
-                                        <td th:text="${AccHStu.get(0).recordAcc}"></td>
-                                    </tr>
-                                    <tr>
-                                        <td>4</td>
-                                        <td th:text="${AccHStu.get(1).student.studentName}"></td>
-                                        <td th:text="${AccHStu.get(1).recordName}"></td>
-                                        <td>/</td>
-                                        <td th:text="${AccHStu.get(1).recordAcc}"></td>
+                                    <tr th:each="item,iter : ${ScoreHStu}" th:if="${iter.index < 5}">
+                                        <td th:text="${iter.index + 1}">1</td>
+                                        <td th:text="${item.student.studentName}"></td>
+                                        <td th:text="${item.recordName}"></td>
+                                        <td th:text="${item.recordScore}"></td>
                                     </tr>
                                     </tbody>
                                 </table>
+                                <div class="empty" th:if="${ScoreHStu == null or #lists.size(ScoreHStu) == 0}">暂无数据</div>
                             </div>
-                        </div>
+                        </section>
+                    </div>
+
+                    <div class="col-lg-6">
+                        <section class="block">
+                            <div class="panel-head">
+                                <h3>正确率榜</h3>
+                                <p>按正确率排序，展示前 5 条</p>
+                            </div>
+                            <div class="table-wrap">
+                                <table class="rank" th:if="${AccHStu != null and #lists.size(AccHStu) > 0}">
+                                    <thead>
+                                    <tr>
+                                        <th>#</th>
+                                        <th>姓名</th>
+                                        <th>考试</th>
+                                        <th>正确率</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:each="item,iter : ${AccHStu}" th:if="${iter.index < 5}">
+                                        <td th:text="${iter.index + 1}">1</td>
+                                        <td th:text="${item.student.studentName}"></td>
+                                        <td th:text="${item.recordName}"></td>
+                                        <td th:text="${#numbers.formatDecimal(item.recordAcc * 100,1,2) + '%'}"></td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                                <div class="empty" th:if="${AccHStu == null or #lists.size(AccHStu) == 0}">暂无数据</div>
+                            </div>
+                        </section>
                     </div>
                 </div>
+
+                <section class="block">
+                    <div class="panel-head">
+                        <h3>使用建议</h3>
+                        <p>保障管理流程顺畅</p>
+                    </div>
+                    <ul class="tips">
+                        <li>先配置教师、学生、班级，再开始考试编排。</li>
+                        <li>新增试卷后，先预览试题结构，再发布考试。</li>
+                        <li>每周查看记录管理页面，关注异常成绩变化。</li>
+                    </ul>
+                </section>
             </div>
         </div>
-        <!--footer-->
-        <div th:replace="commons/bar::footer"></div>
+        <footer th:replace="commons/bar::footer"></footer>
     </div>
 </div>
 
-<!--映入jquery，src-->
-<script src="assets/js/core/jquery.3.2.1.min.js" th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
+<script th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
 <script th:src="@{/webjars/layer/src/layer.js}"></script>
-<script>
-
-</script>
 </body>
 </html>
+
+

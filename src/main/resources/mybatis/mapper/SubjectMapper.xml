@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhao.quiz.mapper.SubjectMapper">
+
+    <resultMap id="SubjectResult" type="com.zhao.quiz.domain.Subject">
+        <id property="subjectId" column="subject_id"/>
+        <result property="subjectName" column="subject_name"/>
+        <result property="subjectCode" column="subject_code"/>
+        <result property="isActive" column="is_active"/>
+    </resultMap>
+
+    <select id="getAll" resultMap="SubjectResult">
+        select * from subject order by subject_id desc
+    </select>
+
+    <select id="getById" resultMap="SubjectResult">
+        select * from subject where subject_id = #{subjectId}
+    </select>
+
+    <select id="getActive" resultMap="SubjectResult">
+        select * from subject where is_active = 1 order by subject_name
+    </select>
+
+    <insert id="add" parameterType="com.zhao.quiz.domain.Subject" useGeneratedKeys="true" keyProperty="subjectId">
+        insert into subject (subject_name, subject_code, is_active) values (#{subjectName}, #{subjectCode}, #{isActive})
+    </insert>
+
+    <update id="update" parameterType="com.zhao.quiz.domain.Subject">
+        update subject set subject_name = #{subjectName}, subject_code = #{subjectCode}, is_active = #{isActive} where subject_id = #{subjectId}
+    </update>
+
+    <delete id="delete">
+        delete from subject where subject_id = #{subjectId}
+    </delete>
+
+</mapper>

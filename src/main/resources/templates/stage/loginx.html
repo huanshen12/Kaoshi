@@ -1,103 +1,94 @@
 <!DOCTYPE html>
-<html lang="en"	xmlns:th="http://www.thymeleaf.org">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!-- 上述3个meta标签*必须*放在最前面，任何其他内容都*必须*跟随其后！ -->
-    <meta content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, shrink-to-fit=no" name="viewport">
-    <meta name="description" content="">
-    <meta name="author" content="">
-    <link rel="icon" href="../../favicon.ico">
-    <title>后台</title>
-    <!-- Bootstrap core CSS -->
-    <link href="#" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}" rel="stylesheet">
+    <title>在线考试系统 - 后台登录</title>
+    <link rel="icon" th:href="@{/favicon.ico}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
+    <link rel="stylesheet" th:href="@{/webjars/portal/1.0.0/portal.css}">
 </head>
-<body class="bg-info">
-<div class="container">
-    <div class="row">
-        <div class="col-lg-10"></div>
-        <div class="col-md-2">
-            <div class="form-group input-group input-group-lg">
-                <a th:href="@{/foreLogin}"><button class="btn btn-lg btn-warning" type="submit">前台登录</button></a>
-            </div>
+<body class="portal-body">
+<div class="portal-topbar">
+    <div class="portal-shell portal-topbar__inner">
+        <div class="portal-brand"><i class="fa-solid fa-shield-halved"></i>后台管理入口</div>
+        <div class="portal-actions">
+            <a class="portal-button" th:href="@{/foreLogin}">返回学生入口</a>
         </div>
     </div>
-    <form class="form-signin" style="margin-left: 40%; margin-top: 15%;">
-        <div class="row">
-            <div class="form-group col-lg-4 input-group input-group-lg">
-            <h3 class="form-signin-heading">后台入口</h3>
-            </div>
-        </div>
-        <div class="row">
-            <div class="form-group col-lg-4 input-group input-group-lg">
-                <label for="username" class="sr-only">用户名</label> <input
-                    type="text" id="username" name="teacherAccount" class="form-control"
-                    placeholder="用户名" required autofocus>
-            </div>
-            <span></span>
-        </div>
-        <div class="row">
-            <div class="form-group col-lg-4 input-group input-group-lg">
-                <label for="password" class="sr-only">密码</label> <input
-                    type="password" id="password" name="teacherPwd" class="form-control "
-                    placeholder="密码" required>
-            </div>
-            <span></span>
-        </div>
-        <div class="row">
-            <div class="form-group col-lg-2 input-group input-group-lg">
-                <button class="btn btn-lg btn-success btn-block" type="button" onclick="dologin()">登录</button>
-            </div>
-            <div class="form-group col-lg-2 input-group input-group-lg">
-                <button class="btn btn-lg btn-dark btn-block" type="reset">重置</button>
-            </div>
-        </div>
-
-    </form>
 </div>
-<script src="assets/js/core/jquery.3.2.1.min.js" th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
-<script src="bootstrap/js/bootstrap.min.js" th:src="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}"></script>
+
+<main class="portal-auth">
+    <section class="portal-auth__frame portal-rise">
+        <aside class="portal-auth__aside">
+            <div class="portal-tag"><i class="fa-solid fa-gear"></i> 教师与管理员</div>
+            <h1>统一管理题库、试卷与考试安排</h1>
+            <p>后台入口用于教师和管理员维护系统基础数据。整体视觉与学生端一致，但信息结构更偏管理场景。</p>
+            <ul>
+                <li>统一维护学生、教师与班级信息。</li>
+                <li>集中管理题库、试卷与考试场次。</li>
+                <li>可查看考试记录和成绩分析。</li>
+            </ul>
+        </aside>
+
+        <div class="portal-auth__form">
+            <h2 class="portal-auth__heading">后台登录</h2>
+            <p class="portal-auth__desc">请输入教师或管理员账号进入后台。</p>
+            <form id="loginForm">
+                <div class="portal-field">
+                    <input type="text" id="username" name="teacherAccount" class="portal-input" placeholder="请输入账号" required autofocus>
+                </div>
+                <div class="portal-field">
+                    <input type="password" id="password" name="teacherPwd" class="portal-input" placeholder="请输入密码" required>
+                </div>
+                <div class="portal-auth__actions">
+                    <button class="portal-button portal-button--primary" type="button" onclick="dologin()">登录</button>
+                    <button class="portal-button portal-button--ghost" type="reset">重置</button>
+                </div>
+            </form>
+        </div>
+    </section>
+</main>
+
+<div class="portal-foot">© 2026 在线考试系统后台</div>
+
+<script th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
 <script th:src="@{/webjars/layer/src/layer.js}"></script>
 <script>
     function dologin() {
         var username = $("#username").val();
-        if (username == "") {
-            layer.msg("用户不能为空！", {time:2000, icon:5, shift:6}, function () {
-            });
+        if (username === "") {
+            layer.msg("用户不能为空", { time: 1800, icon: 5, shift: 6 });
             return;
         }
         var password = $("#password").val();
-        if (password == "") {
-            layer.msg("密码不能为空！", {time:2000, icon:5, shift:6}, function(){
-            });
+        if (password === "") {
+            layer.msg("密码不能为空", { time: 1800, icon: 5, shift: 6 });
             return;
         }
-        /* $("#loginForm").submit(); */
-        var loadingIndex;
+        var loadingIndex = layer.msg("处理中", { icon: 16, shade: 0.1, time: 0 });
         $.post({
-            type:"POST",
-            url:"/backLogin/check",
-            data:{
-                "teacherAccount":username,
-                "teacherPwd":password
+            type: "POST",
+            url: "/backLogin/check",
+            data: {
+                "teacherAccount": username,
+                "teacherPwd": password
             },
-            //加载图标
-            beforeSend:function(){
-                loadingIndex = layer.msg('处理中', {icon: 16});
-            },
-            success:function(result){
-                console.log(result)
+            success: function (result) {
                 layer.close(loadingIndex);
-                if(result.success){
-                    window.location.href="index";
-                }else{
-                    layer.msg("用户名或密码错误！", {time:2000, icon:5, shift:6}, function(){});
+                if (result.success) {
+                    window.location.href = "index";
+                } else {
+                    layer.msg("用户名或密码错误", { time: 1800, icon: 5, shift: 6 });
                 }
+            },
+            error: function () {
+                layer.close(loadingIndex);
+                layer.msg("登录请求失败，请重试", { time: 1800, icon: 5, shift: 6 });
             }
         });
         return false;
-
     }
 </script>
 </body>

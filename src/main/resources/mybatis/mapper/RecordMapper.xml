@@ -7,10 +7,14 @@
 		<id property="recordId" column="record_id" />
 		<result property="recordName" column="record_name"/>
 		<result property="studentId" column="student_id"/>
+		<result property="examId" column="exam_id"/>
 		<result property="paperId" column="paper_id"/>
 		<result property="recordAnswer" column="record_answer"/>
 		<result property="recordAcc" column="record_acc"/>
 		<result property="recordScore" column="record_score"/>
+		<result property="recordAutoScore" column="record_auto_score"/>
+		<result property="recordManualScore" column="record_manual_score"/>
+		<result property="recordReviewStatus" column="record_review_status"/>
 		<association property="student" column="#" javaType="com.zhao.quiz.domain.Student" resultMap="studentResult"/>
 	</resultMap>
 	<resultMap id="studentResult" type="com.zhao.quiz.domain.Student">
@@ -21,6 +25,11 @@
 	<select id="queryAll" resultMap="RecordResult">
 		select * from record left join student	on record.student_id = student.student_id
 	</select>
+	<select id="queryRecordById" resultMap="RecordResult" parameterType="Integer">
+		select record.*, student.student_name
+		from record left join student on record.student_id = student.student_id
+		where record.record_id = #{recordId}
+	</select>
 	<!--根据学生id查询考试信息-->
 	<select id="queryAllExamById" resultType="com.zhao.quiz.domain.Record" parameterType="Integer">
 		select * from record
@@ -28,11 +37,15 @@
 	</select>
 	<!--根据分数排名-->
 	<select id="queryRankScoreRecord" resultMap="RecordResult">
-		select * from record left join student	on record.student_id = student.student_id order by record_score desc
+		select * from record left join student	on record.student_id = student.student_id
+		where ifnull(record_review_status, 'completed') = 'completed'
+		order by record_score desc
 	</select>
 	<!--根据正确率排名-->
 	<select id="queryRankAccRecord" resultMap="RecordResult">
-		select * from record left join student	on record.student_id = student.student_id order by record_acc desc
+		select * from record left join student	on record.student_id = student.student_id
+		where ifnull(record_review_status, 'completed') = 'completed'
+		order by record_acc desc
 	</select>
 
 	<!--查询所有考试名称-->
@@ -50,11 +63,13 @@
 	<select id="queryAllScore" resultType="Integer" parameterType="com.zhao.quiz.domain.RecordExam">
 		SELECT count(*) FROM record left join student on record.student_id = student.student_id
 				where student.classe_id = #{claId} and  record.record_name = #{exaName}
+				  and ifnull(record.record_review_status, 'completed') = 'completed'
 	</select>
 	<!--查询对应考试对应班级及格人数-->
 	<select id="queryAccScore" resultType="Integer" parameterType="com.zhao.quiz.domain.RecordExam">
 		SELECT count(*) FROM record left join student on record.student_id = student.student_id
 				where record.record_name =#{exaName} and student.classe_id=#{claId} and record_score>=#{toscore}
+				  and ifnull(record.record_review_status, 'completed') = 'completed'
 	</select>
 
 	<!--查询是否已存在对应paperid总分记录-->
@@ -70,9 +85,9 @@
 	<!--添加记录-->
 	<insert id="addRecord" parameterType="com.zhao.quiz.domain.Record">
 		insert into record
-				(record_name,student_id,paper_id,record_answer,record_acc,record_score)
+				(record_name,student_id,exam_id,paper_id,record_answer,record_acc,record_score,record_auto_score,record_manual_score,record_review_status)
 			values
-				(#{recordName},#{studentId},#{paperId},#{recordAnswer},#{recordAcc},#{recordScore})
+				(#{recordName},#{studentId},#{examId},#{paperId},#{recordAnswer},#{recordAcc},#{recordScore},#{recordAutoScore},#{recordManualScore},#{recordReviewStatus})
 	</insert>
 
 	<!--为每张试卷添加总分记录-->
@@ -82,4 +97,322 @@
 			values
 				(#{paperId},#{toscore})
 	</insert>
+
+	<select id="queryGradingRecords" resultType="com.zhao.quiz.domain.GradingRecord">
+		select r.record_id as recordId,
+		       r.record_name as recordName,
+		       r.student_id as studentId,
+		       s.student_name as studentName,
+		       s.student_account as studentAccount,
+		       r.exam_id as examId,
+		       r.paper_id as paperId,
+		       p.paper_name as paperName,
+		       s.classe_id as classeId,
+		       c.classe_name as classeName,
+		       coalesce(s.grade_id, c.grade_id) as gradeId,
+		       g.grade_name as gradeName,
+		       p.subject_id as subjectId,
+		       sub.subject_name as subjectName,
+		       r.record_score as recordScore,
+		       coalesce(r.record_auto_score, r.record_score) as recordAutoScore,
+		       coalesce(r.record_manual_score, 0) as recordManualScore,
+		       r.record_acc as recordAcc,
+		       coalesce(r.record_review_status, 'completed') as recordReviewStatus,
+		       manual_stats.manual_count as manualQuestionCount,
+		       coalesce(score_stats.graded_count, 0) as gradedManualCount,
+		       e.exam_begin as examBegin,
+		       e.exam_end as examEnd
+		from record r
+		         inner join exam e on r.exam_id = e.exam_id
+		         inner join paper p on r.paper_id = p.paper_id
+		         inner join student s on r.student_id = s.student_id
+		         left join classe c on s.classe_id = c.classe_id
+		         left join grade g on coalesce(s.grade_id, c.grade_id) = g.grade_id
+		         left join subject sub on p.subject_id = sub.subject_id
+		         inner join (
+		             select qp.paper_id, count(*) as manual_count
+		             from question_paper qp
+		                      inner join question q on qp.question_id = q.question_id
+		             where q.question_type in ('s', 'c')
+		             group by qp.paper_id
+		         ) manual_stats on r.paper_id = manual_stats.paper_id
+		         left join (
+		             select record_id, count(*) as graded_count
+		             from record_question_score
+		             group by record_id
+		         ) score_stats on r.record_id = score_stats.record_id
+		<where>
+			<if test="ownerTeacherId != null">
+				and e.owner_teacher_id = #{ownerTeacherId}
+			</if>
+			<if test="gradeId != null">
+				and coalesce(s.grade_id, c.grade_id) = #{gradeId}
+			</if>
+			<if test="classeId != null">
+				and s.classe_id = #{classeId}
+			</if>
+			<if test="subjectId != null">
+				and p.subject_id = #{subjectId}
+			</if>
+			<if test="examId != null">
+				and r.exam_id = #{examId}
+			</if>
+		</where>
+		order by case when coalesce(r.record_review_status, 'completed') = 'pending' then 0 else 1 end,
+		         e.exam_end desc,
+		         r.record_id desc
+	</select>
+
+	<select id="queryQuestionScoresByRecordId" resultType="com.zhao.quiz.domain.RecordQuestionScore">
+		select id,
+		       record_id as recordId,
+		       question_id as questionId,
+		       score,
+		       max_score as maxScore,
+		       comment,
+		       grader_teacher_id as graderTeacherId,
+		       graded_at as gradedAt
+		from record_question_score
+		where record_id = #{recordId}
+	</select>
+
+	<insert id="saveQuestionScore" parameterType="com.zhao.quiz.domain.RecordQuestionScore">
+		insert into record_question_score
+		    (record_id, question_id, score, max_score, comment, grader_teacher_id, graded_at)
+		values
+		    (#{recordId}, #{questionId}, #{score}, #{maxScore}, #{comment}, #{graderTeacherId}, now())
+		on duplicate key update
+		    score = values(score),
+		    max_score = values(max_score),
+		    comment = values(comment),
+		    grader_teacher_id = values(grader_teacher_id),
+		    graded_at = now()
+	</insert>
+
+	<update id="updateReviewResult">
+		update record
+		set record_auto_score = #{autoScore},
+		    record_manual_score = #{manualScore},
+		    record_score = #{recordScore},
+		    record_review_status = #{reviewStatus}
+		where record_id = #{recordId}
+	</update>
+
+	<select id="queryRecordFilterGrades" resultType="com.zhao.quiz.domain.Grade">
+		select distinct g.grade_id as gradeId,
+		       g.grade_name as gradeName,
+		       g.is_active as isActive
+		from record r
+		         inner join exam e on r.exam_id = e.exam_id
+		         inner join student s on r.student_id = s.student_id
+		         left join classe c on s.classe_id = c.classe_id
+		         inner join grade g on coalesce(s.grade_id, c.grade_id) = g.grade_id
+		<where>
+			<if test="ownerTeacherId != null">
+				and e.owner_teacher_id = #{ownerTeacherId}
+			</if>
+		</where>
+		order by g.grade_id desc
+	</select>
+
+	<select id="queryRecordFilterClasses" resultType="com.zhao.quiz.domain.Classe">
+		select distinct c.classe_id as classeId,
+		       c.classe_name as classeName,
+		       c.teacher_id as teacherId,
+		       c.classe_grade as classeGrade,
+		       c.classe_major as classeMajor,
+		       c.major_id as majorId,
+		       c.grade_id as gradeId
+		from record r
+		         inner join exam e on r.exam_id = e.exam_id
+		         inner join student s on r.student_id = s.student_id
+		         inner join classe c on s.classe_id = c.classe_id
+		<where>
+			<if test="ownerTeacherId != null">
+				and e.owner_teacher_id = #{ownerTeacherId}
+			</if>
+			<if test="gradeId != null">
+				and coalesce(s.grade_id, c.grade_id) = #{gradeId}
+			</if>
+		</where>
+		order by c.classe_name asc
+	</select>
+
+	<select id="queryRecordFilterSubjects" resultType="com.zhao.quiz.domain.Subject">
+		select distinct sub.subject_id as subjectId,
+		       sub.subject_name as subjectName,
+		       sub.subject_code as subjectCode,
+		       sub.is_active as isActive
+		from record r
+		         inner join exam e on r.exam_id = e.exam_id
+		         inner join paper p on r.paper_id = p.paper_id
+		         inner join student s on r.student_id = s.student_id
+		         left join classe c on s.classe_id = c.classe_id
+		         inner join subject sub on p.subject_id = sub.subject_id
+		<where>
+			<if test="ownerTeacherId != null">
+				and e.owner_teacher_id = #{ownerTeacherId}
+			</if>
+			<if test="gradeId != null">
+				and coalesce(s.grade_id, c.grade_id) = #{gradeId}
+			</if>
+			<if test="classeId != null">
+				and s.classe_id = #{classeId}
+			</if>
+		</where>
+		order by sub.subject_name asc
+	</select>
+
+	<select id="queryRecordExamOptions" resultType="com.zhao.quiz.domain.RecordExamSummary">
+		select e.exam_id as examId,
+		       e.paper_id as paperId,
+		       p.paper_name as paperName,
+		       p.subject_id as subjectId,
+		       sub.subject_name as subjectName,
+		       group_concat(distinct g.grade_name order by g.grade_name separator ', ') as gradeNames,
+		       group_concat(distinct c.classe_name order by c.classe_name separator ', ') as classeNames,
+		       e.exam_begin as examBegin,
+		       e.exam_end as examEnd,
+		       count(distinct r.record_id) as submittedCount,
+		       sum(case when ifnull(r.record_review_status, 'completed') = 'pending' then 1 else 0 end) as pendingCount,
+		       sum(case when ifnull(r.record_review_status, 'completed') = 'completed' then 1 else 0 end) as completedCount,
+		       round(avg(case when ifnull(r.record_review_status, 'completed') = 'completed' then r.record_score else null end), 1) as avgScore,
+		       ifnull(manual_stats.manual_count, 0) as manualQuestionCount
+		from record r
+		         inner join exam e on r.exam_id = e.exam_id
+		         inner join paper p on r.paper_id = p.paper_id
+		         inner join student s on r.student_id = s.student_id
+		         left join classe c on s.classe_id = c.classe_id
+		         left join grade g on coalesce(s.grade_id, c.grade_id) = g.grade_id
+		         left join subject sub on p.subject_id = sub.subject_id
+		         left join (
+		             select qp.paper_id, count(*) as manual_count
+		             from question_paper qp
+		                      inner join question q on qp.question_id = q.question_id
+		             where q.question_type in ('s', 'c')
+		             group by qp.paper_id
+		         ) manual_stats on r.paper_id = manual_stats.paper_id
+		<where>
+			<if test="ownerTeacherId != null">
+				and e.owner_teacher_id = #{ownerTeacherId}
+			</if>
+			<if test="gradeId != null">
+				and coalesce(s.grade_id, c.grade_id) = #{gradeId}
+			</if>
+			<if test="classeId != null">
+				and s.classe_id = #{classeId}
+			</if>
+			<if test="subjectId != null">
+				and p.subject_id = #{subjectId}
+			</if>
+		</where>
+		group by e.exam_id, e.paper_id, p.paper_name, p.subject_id, sub.subject_name,
+		         e.exam_begin, e.exam_end, manual_stats.manual_count
+		order by e.exam_begin desc, e.exam_id desc
+	</select>
+
+	<select id="queryRecordExamSummaries" resultType="com.zhao.quiz.domain.RecordExamSummary">
+		select e.exam_id as examId,
+		       e.paper_id as paperId,
+		       p.paper_name as paperName,
+		       p.subject_id as subjectId,
+		       sub.subject_name as subjectName,
+		       group_concat(distinct g.grade_name order by g.grade_name separator ', ') as gradeNames,
+		       group_concat(distinct c.classe_name order by c.classe_name separator ', ') as classeNames,
+		       e.exam_begin as examBegin,
+		       e.exam_end as examEnd,
+		       count(distinct r.record_id) as submittedCount,
+		       sum(case when ifnull(r.record_review_status, 'completed') = 'pending' then 1 else 0 end) as pendingCount,
+		       sum(case when ifnull(r.record_review_status, 'completed') = 'completed' then 1 else 0 end) as completedCount,
+		       round(avg(case when ifnull(r.record_review_status, 'completed') = 'completed' then r.record_score else null end), 1) as avgScore,
+		       ifnull(manual_stats.manual_count, 0) as manualQuestionCount
+		from record r
+		         inner join exam e on r.exam_id = e.exam_id
+		         inner join paper p on r.paper_id = p.paper_id
+		         inner join student s on r.student_id = s.student_id
+		         left join classe c on s.classe_id = c.classe_id
+		         left join grade g on coalesce(s.grade_id, c.grade_id) = g.grade_id
+		         left join subject sub on p.subject_id = sub.subject_id
+		         left join (
+		             select qp.paper_id, count(*) as manual_count
+		             from question_paper qp
+		                      inner join question q on qp.question_id = q.question_id
+		             where q.question_type in ('s', 'c')
+		             group by qp.paper_id
+		         ) manual_stats on r.paper_id = manual_stats.paper_id
+		<where>
+			<if test="ownerTeacherId != null">
+				and e.owner_teacher_id = #{ownerTeacherId}
+			</if>
+			<if test="gradeId != null">
+				and coalesce(s.grade_id, c.grade_id) = #{gradeId}
+			</if>
+			<if test="classeId != null">
+				and s.classe_id = #{classeId}
+			</if>
+			<if test="subjectId != null">
+				and p.subject_id = #{subjectId}
+			</if>
+			<if test="examId != null">
+				and e.exam_id = #{examId}
+			</if>
+		</where>
+		group by e.exam_id, e.paper_id, p.paper_name, p.subject_id, sub.subject_name,
+		         e.exam_begin, e.exam_end, manual_stats.manual_count
+		order by e.exam_begin desc, e.exam_id desc
+	</select>
+
+	<select id="queryExamRecords" resultType="com.zhao.quiz.domain.GradingRecord">
+		select r.record_id as recordId,
+		       r.record_name as recordName,
+		       r.student_id as studentId,
+		       s.student_name as studentName,
+		       s.student_account as studentAccount,
+		       r.exam_id as examId,
+		       r.paper_id as paperId,
+		       p.paper_name as paperName,
+		       s.classe_id as classeId,
+		       c.classe_name as classeName,
+		       coalesce(s.grade_id, c.grade_id) as gradeId,
+		       g.grade_name as gradeName,
+		       p.subject_id as subjectId,
+		       sub.subject_name as subjectName,
+		       r.record_score as recordScore,
+		       coalesce(r.record_auto_score, r.record_score) as recordAutoScore,
+		       coalesce(r.record_manual_score, 0) as recordManualScore,
+		       r.record_acc as recordAcc,
+		       coalesce(r.record_review_status, 'completed') as recordReviewStatus,
+		       ifnull(manual_stats.manual_count, 0) as manualQuestionCount,
+		       coalesce(score_stats.graded_count, 0) as gradedManualCount,
+		       e.exam_begin as examBegin,
+		       e.exam_end as examEnd
+		from record r
+		         inner join exam e on r.exam_id = e.exam_id
+		         inner join paper p on r.paper_id = p.paper_id
+		         inner join student s on r.student_id = s.student_id
+		         left join classe c on s.classe_id = c.classe_id
+		         left join grade g on coalesce(s.grade_id, c.grade_id) = g.grade_id
+		         left join subject sub on p.subject_id = sub.subject_id
+		         left join (
+		             select qp.paper_id, count(*) as manual_count
+		             from question_paper qp
+		                      inner join question q on qp.question_id = q.question_id
+		             where q.question_type in ('s', 'c')
+		             group by qp.paper_id
+		         ) manual_stats on r.paper_id = manual_stats.paper_id
+		         left join (
+		             select record_id, count(*) as graded_count
+		             from record_question_score
+		             group by record_id
+		         ) score_stats on r.record_id = score_stats.record_id
+		<where>
+			e.exam_id = #{examId}
+			<if test="ownerTeacherId != null">
+				and e.owner_teacher_id = #{ownerTeacherId}
+			</if>
+		</where>
+		order by case when ifnull(r.record_review_status, 'completed') = 'pending' then 1 else 0 end,
+		         r.record_score desc,
+		         r.record_id asc
+	</select>
 </mapper>

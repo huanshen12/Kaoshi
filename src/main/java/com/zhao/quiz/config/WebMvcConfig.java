@@ -3,11 +3,13 @@ package com.zhao.quiz.config;
 import com.zhao.quiz.component.LoginHanderInterceptor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
-import org.springframework.web.servlet.config.annotation.*;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.PathMatchConfigurer;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
-/*开发时可以注销*/
 @Configuration
 public class WebMvcConfig implements WebMvcConfigurer {
+
     @Autowired
     private LoginHanderInterceptor loginHanderInterceptor;
 
@@ -18,17 +20,24 @@ public class WebMvcConfig implements WebMvcConfigurer {
 
     @Override
     public void addInterceptors(InterceptorRegistry registry) {
-        //添加对用户是否登录的拦截器，并添加过滤项、排除项
-        registry.addInterceptor(loginHanderInterceptor).addPathPatterns("/**")
-                .excludePathPatterns("/index.html","/","/static","/asserts/**","/webjars/**")//排除样式、脚本、图片等资源文件
-                .excludePathPatterns("/")//排除登录页面
-//                .excludePathPatterns("/index")//排除登录页面
-                .excludePathPatterns("/foreLogin")//排除登录操作
-                .excludePathPatterns("/backLogin")//排除登录操作
-                .excludePathPatterns("/backLogin/check")//排除登录操作
-                .excludePathPatterns("/foreCheck/check")//排除登录操作
-                .excludePathPatterns("/prexam/toAddStudent")//排除注册页面
-                .excludePathPatterns("/prexam/AddStudent");//排除注册页面
-//                .excludePathPatterns("/countdownPage");//排除倒计时页面
+        registry.addInterceptor(loginHanderInterceptor)
+                .addPathPatterns("/**")
+                // Public routes
+                .excludePathPatterns("/")
+                .excludePathPatterns("/index.html")
+                .excludePathPatterns("/foreLogin")
+                .excludePathPatterns("/backLogin")
+                .excludePathPatterns("/backLogin/check")
+                .excludePathPatterns("/foreCheck/check")
+                .excludePathPatterns("/prexam/toAddStudent")
+                .excludePathPatterns("/prexam/AddStudent")
+                .excludePathPatterns("/api/dashboard/home")
+                .excludePathPatterns("/error")
+                // Static resources
+                .excludePathPatterns("/webjars/**")
+                .excludePathPatterns("/assets/**")
+                .excludePathPatterns("/static/**")
+                .excludePathPatterns("/asserts/**")
+                .excludePathPatterns("/favicon.ico");
     }
 }

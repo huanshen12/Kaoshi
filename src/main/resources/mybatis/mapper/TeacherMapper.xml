@@ -3,50 +3,228 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.zhao.quiz.mapper.TeacherMapper">
-	<!--查询所有教师-->
-    <select id="queryAll" resultType="com.zhao.quiz.domain.Teacher">
-		select * from teacher
-	</select>
+    <resultMap id="TeacherResultMap" type="com.zhao.quiz.domain.Teacher" autoMapping="true">
+        <id property="teacherId" column="teacher_id"/>
+        <result property="teacherName" column="teacher_name"/>
+        <result property="teacherAccount" column="teacher_account"/>
+        <result property="teacherEmail" column="teacher_email"/>
+        <result property="teacherPwd" column="teacher_pwd"/>
+        <result property="teacherMajor" column="teacher_major"/>
+        <result property="teachClasses" column="teach_classes"/>
+        <result property="teachSubjects" column="teach_subjects"/>
+        <result property="power" column="power"/>
+        <result property="subjectId" column="subject_id"/>
+        <association property="subject" javaType="com.zhao.quiz.domain.Subject">
+            <id property="subjectId" column="subject_subject_id"/>
+            <result property="subjectName" column="subject_subject_name"/>
+            <result property="subjectCode" column="subject_subject_code"/>
+        </association>
+    </resultMap>
 
-	<!--查询不是班主任得教师-->
-	<select id="queryTeacherNotAdvisor" resultType="com.zhao.quiz.domain.Teacher">
-		select teacher_name,teacher_id from teacher
-			where teacher_name not in
-		(select teacher_name
-			from teacher t RIGHT join classe c on t.teacher_id=c.teacher_id)
-	</select>
+    <select id="queryAll" resultMap="TeacherResultMap">
+        select t.*,
+               s.subject_id as 'subject_subject_id',
+               s.subject_name as 'subject_subject_name',
+               s.subject_code as 'subject_subject_code',
+               ifnull(group_concat(distinct nullif(concat_ws('/',
+                   nullif(c.classe_grade, ''),
+                   nullif(coalesce(nullif(c.classe_major, ''), nullif(cm.major_name, '')), ''),
+                   nullif(c.classe_name, ''),
+                   nullif(ts.subject_name, '')
+               ), '') order by c.classe_grade, c.classe_major, c.classe_name, ts.subject_name separator ', '), '') as teach_classes,
+               ifnull(group_concat(distinct ts.subject_name order by ts.subject_name separator ', '), '') as teach_subjects
+        from teacher t
+                 left join subject s on t.subject_id is not null and t.subject_id > 0 and t.subject_id = s.subject_id
+                 left join teacher_class_subject tcs on t.teacher_id = tcs.teacher_id
+                 left join classe c on tcs.classe_id = c.classe_id
+                 left join major cm on c.major_id = cm.major_id
+                 left join subject ts on tcs.subject_id = ts.subject_id
+        group by t.teacher_id
+    </select>
 
-	<!--根据id查询教师-->
-	<select id="queryTeacherById" resultType="com.zhao.quiz.domain.Teacher">
-		select * from teacher where (teacher_id) = #{id}
-	</select>
+    <select id="queryTeacherNotAdvisor" resultType="com.zhao.quiz.domain.Teacher">
+        select teacher_name,teacher_id from teacher
+        where teacher_name not in
+              (select teacher_name
+               from teacher t RIGHT join classe c on t.teacher_id=c.teacher_id)
+    </select>
 
-	<!--验证教师登录-->
-	<select id="check" parameterType="com.zhao.quiz.domain.Teacher" resultType="com.zhao.quiz.domain.Teacher">
-		select * from teacher where teacher_account=#{teacherAccount} and teacher_pwd=#{teacherPwd}
-	</select>
+    <select id="queryTeacherById" resultMap="TeacherResultMap">
+        select t.*,
+               s.subject_id as 'subject_subject_id',
+               s.subject_name as 'subject_subject_name',
+               s.subject_code as 'subject_subject_code',
+               ifnull(group_concat(distinct nullif(concat_ws('/',
+                   nullif(c.classe_grade, ''),
+                   nullif(coalesce(nullif(c.classe_major, ''), nullif(cm.major_name, '')), ''),
+                   nullif(c.classe_name, ''),
+                   nullif(ts.subject_name, '')
+               ), '') order by c.classe_grade, c.classe_major, c.classe_name, ts.subject_name separator ', '), '') as teach_classes,
+               ifnull(group_concat(distinct ts.subject_name order by ts.subject_name separator ', '), '') as teach_subjects
+        from teacher t
+                 left join subject s on t.subject_id is not null and t.subject_id > 0 and t.subject_id = s.subject_id
+                 left join teacher_class_subject tcs on t.teacher_id = tcs.teacher_id
+                 left join classe c on tcs.classe_id = c.classe_id
+                 left join major cm on c.major_id = cm.major_id
+                 left join subject ts on tcs.subject_id = ts.subject_id
+        where t.teacher_id = #{id}
+        group by t.teacher_id
+    </select>
 
-	<!--添加教师-->
-	<insert id="addTeacher">
-		insert into
-		teacher
-			(teacher_name,teacher_account,teacher_email,teacher_pwd)
-		values
-			(#{teacherName},#{teacherAccount},#{teacherEmail},#{teacherPwd})
-	</insert>
+    <select id="check" parameterType="com.zhao.quiz.domain.Teacher" resultType="com.zhao.quiz.domain.Teacher">
+        select * from teacher where teacher_account=#{teacherAccount} and teacher_pwd=#{teacherPwd}
+    </select>
 
-	<!--更改教师信息根据id-->
-	<update id="editTeacher" parameterType="com.zhao.quiz.domain.Teacher">
-		update
-			teacher
-		set
-			teacher_name=#{teacherName},teacher_account=#{teacherAccount},teacher_email=#{teacherEmail},teacher_pwd=#{teacherPwd}
-		where
-			teacher_id = #{teacherId}
-	</update>
+    <insert id="addTeacher" useGeneratedKeys="true" keyProperty="teacherId">
+        insert into teacher
+        (teacher_name,teacher_account,teacher_email,teacher_pwd,teacher_major,subject_id)
+        values
+            (#{teacherName},#{teacherAccount},#{teacherEmail},#{teacherPwd},#{teacherMajor},#{subjectId})
+    </insert>
 
-	<!--根据教师id删除-->
-	<delete id="deleteTeacherById">
-		delete from teacher where teacher_id = #{teacherId}
-	</delete>
+    <update id="editTeacher" parameterType="com.zhao.quiz.domain.Teacher">
+        update teacher
+        set teacher_name=#{teacherName},teacher_account=#{teacherAccount},teacher_email=#{teacherEmail},teacher_pwd=#{teacherPwd},teacher_major=#{teacherMajor},subject_id=#{subjectId}
+        where teacher_id = #{teacherId}
+    </update>
+
+    <delete id="deleteTeacherById">
+        delete from teacher where teacher_id = #{teacherId}
+    </delete>
+
+    <select id="queryClasseIdsByTeacherId" resultType="java.lang.Integer">
+        select classe_id from teacher_classe where teacher_id = #{teacherId}
+    </select>
+
+    <delete id="clearTeacherClasseByTeacherId" parameterType="Integer">
+        delete from teacher_classe where teacher_id = #{teacherId}
+    </delete>
+
+    <insert id="addTeacherClasse">
+        insert ignore into teacher_classe(teacher_id, classe_id) values(#{teacherId}, #{classeId})
+    </insert>
+
+    <select id="querySubjectNamesByTeacherId" resultType="java.lang.String">
+        select subject_name from teacher_subject where teacher_id = #{teacherId}
+    </select>
+
+    <delete id="clearTeacherSubjectByTeacherId" parameterType="Integer">
+        delete from teacher_subject where teacher_id = #{teacherId}
+    </delete>
+
+    <insert id="addTeacherSubject">
+        insert ignore into teacher_subject(teacher_id, subject_name) values(#{teacherId}, #{subjectName})
+    </insert>
+
+    <select id="querySubjectIdsByTeacherId" resultType="java.lang.Integer">
+        select subject_id from teacher_subject_id where teacher_id = #{teacherId}
+    </select>
+
+    <delete id="clearTeacherSubjectIdByTeacherId" parameterType="Integer">
+        delete from teacher_subject_id where teacher_id = #{teacherId}
+    </delete>
+
+    <insert id="addTeacherSubjectId">
+        insert ignore into teacher_subject_id(teacher_id, subject_id) values(#{teacherId}, #{subjectId})
+    </insert>
+
+    <select id="queryPrimaryAssignmentConflicts" resultType="com.zhao.quiz.domain.TeacherAssignmentConflict">
+        select
+               t.teacher_id as teacherId,
+               t.teacher_name as teacherName,
+               c.classe_id as classeId,
+               c.classe_name as classeName,
+               c.classe_grade as classeGrade,
+               coalesce(c.classe_major, cm.major_name) as classeMajor,
+               s.subject_name as subjectName
+        from teacher t
+                 inner join teacher_classe tc on t.teacher_id = tc.teacher_id
+                 inner join classe c on tc.classe_id = c.classe_id
+                 left join major cm on c.major_id = cm.major_id
+                 inner join subject s on t.subject_id = s.subject_id
+        where t.subject_id is not null
+        <if test="teacherId != null and teacherId > 0">
+            and t.teacher_id != #{teacherId}
+        </if>
+          and tc.classe_id in
+          <foreach collection="classeIds" item="classeId" open="(" separator="," close=")">
+              #{classeId}
+          </foreach>
+          and t.subject_id in
+          <foreach collection="subjectIds" item="subjectId" open="(" separator="," close=")">
+              #{subjectId}
+          </foreach>
+        order by classeGrade, classeMajor, classeName, subjectName, teacherName
+    </select>
+
+    <select id="queryAuthorizedAssignmentConflicts" resultType="com.zhao.quiz.domain.TeacherAssignmentConflict">
+        select
+               t.teacher_id as teacherId,
+               t.teacher_name as teacherName,
+               c.classe_id as classeId,
+               c.classe_name as classeName,
+               c.classe_grade as classeGrade,
+               coalesce(c.classe_major, cm.major_name) as classeMajor,
+               s.subject_name as subjectName
+        from teacher t
+                 inner join teacher_classe tc on t.teacher_id = tc.teacher_id
+                 inner join classe c on tc.classe_id = c.classe_id
+                 left join major cm on c.major_id = cm.major_id
+                 inner join teacher_subject_id tsi on t.teacher_id = tsi.teacher_id
+                 inner join subject s on tsi.subject_id = s.subject_id
+        where tsi.subject_id is not null
+        <if test="teacherId != null and teacherId > 0">
+            and t.teacher_id != #{teacherId}
+        </if>
+          and tc.classe_id in
+          <foreach collection="classeIds" item="classeId" open="(" separator="," close=")">
+              #{classeId}
+          </foreach>
+          and tsi.subject_id in
+          <foreach collection="subjectIds" item="subjectId" open="(" separator="," close=")">
+              #{subjectId}
+          </foreach>
+        order by classeGrade, classeMajor, classeName, subjectName, teacherName
+    </select>
+
+    <select id="queryExactAssignmentConflicts" resultType="com.zhao.quiz.domain.TeacherAssignmentConflict">
+        select
+               t.teacher_id as teacherId,
+               t.teacher_name as teacherName,
+               c.classe_id as classeId,
+               c.classe_name as classeName,
+               c.classe_grade as classeGrade,
+               coalesce(c.classe_major, cm.major_name) as classeMajor,
+               s.subject_name as subjectName
+        from teacher_class_subject tcs
+                 inner join teacher t on tcs.teacher_id = t.teacher_id
+                 inner join classe c on tcs.classe_id = c.classe_id
+                 left join major cm on c.major_id = cm.major_id
+                 inner join subject s on tcs.subject_id = s.subject_id
+        where (tcs.classe_id, tcs.subject_id) in
+        <foreach collection="assignments" item="assignment" open="(" separator="," close=")">
+            (#{assignment.classeId}, #{assignment.subjectId})
+        </foreach>
+        <if test="teacherId != null and teacherId > 0">
+            and t.teacher_id != #{teacherId}
+        </if>
+        order by classeGrade, classeMajor, classeName, subjectName, teacherName
+    </select>
+
+    <select id="queryTeachingAssignmentsByTeacherId" resultType="com.zhao.quiz.domain.TeacherClassSubjectAssignment">
+        select classe_id as classeId,
+               subject_id as subjectId
+        from teacher_class_subject
+        where teacher_id = #{teacherId}
+        order by classe_id, subject_id
+    </select>
+
+    <delete id="clearTeacherClassSubjectByTeacherId" parameterType="Integer">
+        delete from teacher_class_subject where teacher_id = #{teacherId}
+    </delete>
+
+    <insert id="addTeacherClassSubject">
+        insert ignore into teacher_class_subject(teacher_id, classe_id, subject_id)
+        values(#{teacherId}, #{classeId}, #{subjectId})
+    </insert>
 </mapper>

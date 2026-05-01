@@ -1,98 +1,518 @@
 <!DOCTYPE html>
-<html lang="en"	xmlns:th="http://www.thymeleaf.org">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="utf-8">
+    <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!-- 上述3个meta标签*必须*放在最前面，任何其他内容都*必须*跟随其后！ -->
-    <meta name="description" content="">
-    <meta name="author" content="">
-    <link rel="icon" href="../../favicon.ico">
-    <title>在线考试系统首页</title>
-    <!-- Bootstrap core CSS -->
-    <link href="#" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.min.css}" rel="stylesheet">
+    <title>在线考试系统 - 在线答题</title>
+    <link rel="icon" th:href="@{/favicon.ico}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.min.css}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/webjars/portal/1.0.0/portal.css}">
+    <style>
+        .do-shell { width: min(96vw, 1460px); margin: 0 auto; padding: 16px 14px 20px; min-height: calc(100vh - 12px); display: flex; flex-direction: column; }
+        .do-topbar { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 12px; border: 1px solid var(--portal-line); border-radius: 16px; background: #fff; box-shadow: var(--portal-shadow); padding: 14px 16px; margin-bottom: 14px; }
+        .do-brand { font-family: "Manrope", sans-serif; font-size: 22px; font-weight: 800; line-height: 1.1; }
+        .do-brand small { display: block; margin-top: 4px; font-family: "Noto Sans SC", sans-serif; font-size: 12px; color: var(--portal-subtle); font-weight: 500; }
+        .do-menu { justify-self: center; display: flex; gap: 8px; flex-wrap: wrap; }
+        .do-pill { min-height: 40px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--portal-line); background: #fff; color: #334155; font-size: 14px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; }
+        .do-pill.is-active { color: #fff; border-color: transparent; background: linear-gradient(135deg, var(--portal-blue), var(--portal-blue-deep)); }
+        .do-meta { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; }
+        .do-chip { min-height: 38px; border-radius: 999px; border: 1px solid var(--portal-line); background: #eef5ff; color: var(--portal-blue-deep); padding: 0 12px; font-size: 13px; font-weight: 700; display: inline-flex; align-items: center; gap: 6px; }
+        
+        .do-timer { display: flex; align-items: center; justify-content: center; gap: 16px; padding: 12px 20px; border: 1px solid var(--portal-line); border-radius: 16px; background: linear-gradient(135deg, #fff 0%, #f8fbff 100%); box-shadow: var(--portal-shadow); margin-bottom: 14px; }
+        .do-timer__label { font-size: 14px; color: #64748b; font-weight: 600; }
+        .do-timer__value { font-family: "Manrope", monospace; font-size: 32px; font-weight: 800; color: #0f172a; letter-spacing: 2px; }
+        .do-timer__value.warning { color: #f59e0b; }
+        .do-timer__value.danger { color: #ef4444; animation: pulse 1s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+        .do-timer__info { display: flex; gap: 20px; margin-left: auto; }
+        .do-timer__info-item { font-size: 13px; color: #475569; }
+        .do-timer__info-item strong { color: #0f172a; }
+
+        .do-layout { display: grid; grid-template-columns: 280px 1fr; gap: 12px; }
+        .do-side { position: sticky; top: 10px; align-self: start; border: 1px solid var(--portal-line); border-radius: 16px; background: #fff; box-shadow: var(--portal-shadow); overflow: hidden; }
+        .do-side__head { padding: 16px 16px 12px; border-bottom: 1px solid #dce5f1; }
+        .do-side__head h3 { margin: 0; font-family: "Manrope", sans-serif; font-size: 18px; font-weight: 800; line-height: 1.15; }
+        .do-side__desc { margin: 6px 0 0; color: var(--portal-subtle); font-size: 12px; line-height: 1.5; }
+        .do-risk { margin: 0; padding: 10px 16px; border-bottom: 1px solid #dce5f1; font-size: 12px; color: #475569; display: flex; justify-content: space-between; align-items: center; }
+        .do-score { margin: 0; padding: 12px 16px; border-bottom: 1px solid #dce5f1; color: #334155; font-size: 12px; line-height: 1.6; }
+        .do-warn { margin: 0; padding: 10px 16px; border-bottom: 1px solid #dce5f1; color: #9a3412; font-size: 12px; line-height: 1.5; background: #fff7ed; }
+        .do-submit { padding: 12px 16px 16px; }
+        .do-submit button { width: 100%; min-height: 44px; border: 0; border-radius: 12px; color: #fff; font-size: 15px; font-weight: 700; background: linear-gradient(135deg, #0f766e, #14b8a6); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+        .do-submit button:hover { transform: translateY(-1px); box-shadow: 0 12px 22px rgba(15, 118, 110, 0.24); }
+
+        .do-questions { display: grid; gap: 10px; }
+        .do-question { border: 1px solid var(--portal-line); border-radius: 14px; background: #fff; box-shadow: var(--portal-shadow); padding: 16px 18px; }
+        .do-question__title { margin: 0 0 12px; color: #0f172a; font-size: 16px; font-weight: 700; line-height: 1.6; }
+        .do-options { display: grid; gap: 8px; }
+        .do-option { margin: 0; min-height: 40px; border: 1px solid #dce5f1; border-radius: 10px; background: #fcfdff; display: flex; align-items: center; gap: 8px; padding: 8px 10px; cursor: pointer; color: #334155; font-size: 14px; }
+        .do-option input { margin-top: 0; }
+
+        .notice-mask { position: fixed; inset: 0; z-index: 3000; background: rgba(15, 23, 42, 0.58); display: flex; align-items: center; justify-content: center; padding: 16px; }
+        .notice-card { width: min(760px, 100%); background: #fff; border-radius: 16px; border: 1px solid #dce5f1; box-shadow: 0 22px 60px rgba(15, 23, 42, 0.32); padding: 22px 24px; }
+        .notice-title { margin: 0; font-size: 24px; line-height: 1.2; color: #0f172a; font-weight: 800; font-family: "Manrope", sans-serif; }
+        .notice-sub { margin: 10px 0 14px; color: #475569; font-size: 14px; line-height: 1.7; }
+        .notice-list { margin: 0; padding-left: 20px; color: #334155; font-size: 14px; line-height: 1.9; }
+        .notice-footer { margin-top: 16px; display: grid; gap: 12px; }
+        .notice-check { font-size: 14px; color: #334155; }
+        .notice-action { display: flex; justify-content: flex-end; gap: 10px; }
+        .notice-action button { min-height: 42px; min-width: 132px; border-radius: 12px; border: 0; font-weight: 700; color: #fff; background: linear-gradient(135deg, var(--portal-blue), var(--portal-blue-deep)); }
+        .notice-action button:disabled { opacity: 0.5; cursor: not-allowed; }
+        
+        .confirm-mask { position: fixed; inset: 0; z-index: 4000; background: rgba(15, 23, 42, 0); display: flex; align-items: center; justify-content: center; padding: 16px; backdrop-filter: blur(0); opacity: 0; pointer-events: none; transition: all 0.25s ease; }
+        .confirm-mask.show { background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(4px); opacity: 1; pointer-events: auto; }
+        .confirm-card { width: min(420px, 100%); background: #fff; border-radius: 20px; box-shadow: 0 25px 50px rgba(15, 23, 42, 0.35); padding: 28px; text-align: center; transform: scale(0.9); transition: transform 0.25s ease; }
+        .confirm-mask.show .confirm-card { transform: scale(1); }
+        .confirm-icon { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .confirm-icon.warning { background: linear-gradient(135deg, #fef3c7, #fde68a); }
+        .confirm-icon.warning i { color: #f59e0b; font-size: 28px; }
+        .confirm-title { margin: 0 0 8px; font-size: 20px; font-weight: 800; color: #0f172a; }
+        .confirm-message { margin: 0 0 24px; font-size: 14px; color: #64748b; line-height: 1.6; }
+        .confirm-buttons { display: flex; gap: 12px; justify-content: center; }
+        .confirm-buttons button { min-height: 44px; min-width: 120px; border-radius: 12px; border: 0; font-weight: 700; font-size: 14px; cursor: pointer; transition: all 0.2s; }
+        .confirm-btn-cancel { background: #f1f5f9; color: #475569; }
+        .confirm-btn-cancel:hover { background: #e2e8f0; }
+        .confirm-btn-ok { background: linear-gradient(135deg, #0f766e, #14b8a6); color: #fff; }
+        .confirm-btn-ok:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(15, 118, 110, 0.3); }
+        .confirm-btn-danger { background: linear-gradient(135deg, #dc2626, #ef4444); color: #fff; }
+        .confirm-btn-danger:hover { transform: translateY(-1px); box-shadow: 0 8px 20px rgba(220, 38, 38, 0.3); }
+
+        @media (max-width: 1080px) {
+            .do-topbar { grid-template-columns: 1fr; }
+            .do-menu { justify-self: start; }
+            .do-layout { grid-template-columns: 1fr; }
+            .do-side { position: static; }
+            .do-timer { flex-wrap: wrap; }
+            .do-timer__info { margin-left: 0; width: 100%; justify-content: center; margin-top: 8px; }
+        }
+
+        @media (max-width: 560px) {
+            .do-shell { width: 100%; padding: 10px 8px 16px; }
+            .do-brand { font-size: 20px; }
+            .notice-card { padding: 18px 14px; }
+            .notice-title { font-size: 21px; }
+            .do-timer__value { font-size: 26px; }
+        }
+    </style>
 </head>
-<body>
-<div class="container">
-
-    <div id="examnav" th:fragment="examnav" class="d-flex flex-column flex-md-row align-items-center p-3 px-md-4 mb-3 bg-white border-bottom shadow-sm">
-        <h5 class="my-0 mr-md-auto font-weight-normal">在线考试系统</h5>
-        <nav class="my-2 my-md-0 mr-md-5">
-            <a class="text-dark mr-md-5" href="#" disabled th:text="'!考试!'+${paperName.paperName}"></a>
-            <a class="btn btn-info" th:class="${activeUri=='/exam/toHome'?'btn btn-warning':'btn btn-info'}" th:href="@{/exam/toHome}" href="#" disabled="">首页</a>
-            <a class="btn btn-info" th:class="${activeUri=='/exam/toExam'?'btn btn-warning':'btn btn-info'}" th:href="@{/exam/toExam}">考试</a>
-            <a class="btn btn-info" th:class="${activeUri=='/exam/toHist'?'btn btn-warning':'btn btn-info'}" th:href="@{/exam/toHist/}+${session.loger.studentId}">记录</a>
-        </nav>
-        <div class="col-md-1">
-            <a class="btn btn-outline-warning" href="#">用户</a>
-        </div>
-        <div class="col-md-1">
-            <a class="btn btn-outline-primary" href="#" th:text="${session.loger.getStudentAccount()}"></a>
-        </div>
-        <div class="col-md-2">
-            <a class="btn btn-danger" href="#" th:href="@{/logout}">Logout</a>
-        </div>
-    </div>
-
-
-
-    <div class="row">
-        <div id="timemchine" class="alert alert-success col-3 fixedNav fixed-top m-lg-4" role="alert" th:text="'现 在 时 间 :'+${#dates.format(new java.util.Date().getTime(), 'yyyy-MM-dd hh:mm:ss')}+'----------------结 束 时 间 :'+${#dates.format(examById.examEnd, 'yyyy-MM-dd hh:mm:ss')}+'----------------温馨提示：错选漏选不得分，提交后不可再次答题,请在规定时间内提交试卷.'"></div>
-        <div class="col-md-3"></div>
-        <form th:action="@{/exam/submitExam}" method="post">
-            <div class="col-md-10 text-warning" th:text="'单选题:'+${questionPapers.get(0).paper.getScoreSin()}+'分/个；多选题:'+${questionPapers.get(0).paper.getScoreChe()}+'分/个；判断题:'+${questionPapers.get(0).paper.getScoreJug()}+'分/个'"></div>
-            <button class="btn btn-success" th:text="提交"></button>
-            <!--提交试卷id，学生id-->
-            <input type="hidden" name="paperId" th:each="qb,qbStat:${questionPapers}" th:value="${qb.paperId}">
-            <input type="hidden" name="studentId" th:value="${session.loger.studentId}">
-            <div>
-                <div class="row form-check" th:each="qb,qbStat:${questionPapers}">
-                    <div class="col-xs-12 col-lg-12">
-                        <!--分三种题型显示以及提交值-->
-                        <label th:if="${qb.question.questionType=='y'}" th:text="${qbStat.count}+'.('+'多选题'+')'+${qb.question.questionName}+'（ ）'"></label><br>
-                        <label th:if="${qb.question.questionType!='y'}" th:text="${qbStat.count}+'.'+${qb.question.questionName}+'（ ）'"></label>
-                        <br th:if="${qb.question.questionType!='y'}">
-                        <label class="form-radio-label" th:if="${qb.question.questionType=='x'}">
-                            <input class="form-radio-input" type="radio" th:name="'optionsSelect'+${qb.question.questionId}" value="A">
-                            <span class="form-radio-sign" th:text="'A.'+${qb.question.getQuestionOpa()}"></span><br>
-                            <input class="form-radio-input" type="radio" th:name="'optionsSelect'+${qb.question.questionId}" value="B">
-                            <span class="form-radio-sign" th:text="'B.'+${qb.question.getQuestionOpb()}"></span><br>
-                            <input class="form-radio-input" th:if="${qb.question.getQuestionOpc()}!=null" type="radio" th:name="'optionsSelect'+${qb.question.questionId}" value="C">
-                            <span class="form-radio-sign" th:if="${qb.question.getQuestionOpc()}!=null"  th:text="'C.'+${qb.question.getQuestionOpc()}"></span><br>
-                            <input class="form-radio-input" th:if="${qb.question.getQuestionOpd()}!=null" type="radio" th:name="'optionsSelect'+${qb.question.questionId}" value="D">
-                            <span class="form-radio-sign" th:if="${qb.question.getQuestionOpd()}!=null"  th:text="'D.'+${qb.question.getQuestionOpd()}"></span><br><br>
-                        </label>
-                        <label class="form-radio-label" th:if="${qb.question.questionType=='y'}">
-                            <input class="form-radio-input" type="checkbox" th:name="'optionsSelect'+${qb.question.questionId}" value="A">
-                            <span class="form-radio-sign" th:text="'A.'+${qb.question.getQuestionOpa()}"></span><br>
-                            <input class="form-radio-input" type="checkbox" th:name="'optionsSelect'+${qb.question.questionId}" value="B">
-                            <span class="form-radio-sign" th:text="'B.'+${qb.question.getQuestionOpb()}"></span><br>
-                            <input class="form-radio-input"  type="checkbox" th:name="'optionsSelect'+${qb.question.questionId}" value="C">
-                            <span class="form-radio-sign" th:text="'C.'+${qb.question.getQuestionOpc()}"></span><br>
-                            <input class="form-radio-input"  type="checkbox" th:name="'optionsSelect'+${qb.question.questionId}" value="D">
-                            <span class="form-radio-sign" th:text="'D.'+${qb.question.getQuestionOpd()}"></span><br><br>
-                        </label>
-                        <label class="form-radio-label" th:if="${qb.question.questionType=='z'}">
-                            <input class="form-radio-input" type="radio" th:name="'optionsSelect'+${qb.question.questionId}" value="T">
-                            <span class="form-radio-sign" th:text="${qb.question.getQuestionOpa()}"></span><br>
-                            <input class="form-radio-input" type="radio" th:name="'optionsSelect'+${qb.question.questionId}" value="F">
-                            <span class="form-radio-sign" th:text="${qb.question.getQuestionOpb()}"></span><br>
-                        </label>
-                    </div>
-                </div>
+<body class="portal-body">
+<div id="examNotice" class="notice-mask">
+    <section class="notice-card">
+        <h2 class="notice-title">考试须知</h2>
+        <p class="notice-sub">请在开始作答前确认以下事项，开始后将按系统倒计时进行，提交后不能修改答案。</p>
+        <ul class="notice-list">
+            <li>本场考试在允许进入时间段内可进入，进入后开始独立计时。</li>
+            <li>请保持页面在前台，切屏或失焦一次将强制交卷。</li>
+            <li>到时系统会自动交卷，建议提前检查未作答题目。</li>
+            <li>交卷后成绩与答案将直接归档，不能再次修改。</li>
+        </ul>
+        <div class="notice-footer">
+            <label class="notice-check">
+                <input id="noticeAgree" type="checkbox">
+                我已阅读并知悉：切屏或失焦一次将强制交卷，交卷后无法修改答案。
+            </label>
+            <div class="notice-action">
+                <button id="startExamBtn" type="button" disabled>开始考试</button>
             </div>
-        </form>
+        </div>
+    </section>
+</div>
+
+<div id="confirmDialog" class="confirm-mask">
+    <section class="confirm-card">
+        <div class="confirm-icon warning">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <h3 id="confirmTitle" class="confirm-title">确认操作</h3>
+        <p id="confirmMessage" class="confirm-message">确定要执行此操作吗？</p>
+        <div class="confirm-buttons">
+            <button id="confirmCancel" type="button" class="confirm-btn-cancel">取消</button>
+            <button id="confirmOk" type="button" class="confirm-btn-ok">确定</button>
+        </div>
+    </section>
+</div>
+
+<div class="do-shell">
+    <section class="do-topbar portal-rise">
+        <div class="do-brand">
+            在线考试系统
+            <small th:text="'当前试卷：' + ${paperName.paperName}">当前试卷</small>
+        </div>
+        <nav class="do-menu">
+            <a class="do-pill" th:href="@{/exam/toHome}">首页</a>
+            <a class="do-pill is-active" th:href="@{/exam/toExam}">考试</a>
+            <a class="do-pill" th:href="@{/exam/toHist/}+${session.loger.studentId}">记录</a>
+        </nav>
+        <div class="do-meta">
+            <span class="do-chip"><i class="fa-solid fa-user"></i><span th:text="${session.loger.getStudentAccount()}">student</span></span>
+            <a class="do-pill" th:href="@{/logout}">退出登录</a>
+        </div>
+    </section>
+
+    <div class="do-timer portal-rise">
+        <span class="do-timer__label"><i class="fa-solid fa-clock"></i> 剩余时间</span>
+        <span id="timerDisplay" class="do-timer__value">--:--:--</span>
+        <div class="do-timer__info">
+            <span class="do-timer__info-item">试卷：<strong th:text="${paperName.paperName}">试卷名</strong></span>
+            <span class="do-timer__info-item">考生：<strong th:text="${session.loger.getStudentName()}">姓名</strong></span>
+        </div>
     </div>
-    <!--footer-->
-    <div th:replace="commons/bar::footer"></div>
-</div> <!-- /container -->
-<script src="assets/js/core/jquery.3.2.1.min.js" th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
-<script type="text/javascript">
-        $(function () {
-            setInterval(function () {
-                $("#timemchine").load(location.href + " #timemchine");
-            }, 1000);
-        })
+
+    <form id="examForm" th:action="@{/exam/submitExam}" method="post" class="do-layout">
+        <aside class="do-side portal-rise">
+            <div class="do-side__head">
+                <h3>答题面板</h3>
+                <p class="do-side__desc">提交后不能修改答案</p>
+            </div>
+            <p id="riskBrief" class="do-risk"><span>行为监测</span><strong style="color:#10b981;">低风险</strong></p>
+            <p class="do-score"
+               th:text="'单选' + ${questionPapers.get(0).paper.getScoreSin()} + '分 | 多选' + ${questionPapers.get(0).paper.getScoreChe()} + '分(漏选' + ${questionPapers.get(0).paper.getScoreChePartial()} + '分) | 判断' + ${questionPapers.get(0).paper.getScoreJug()} + '分' + (${questionPapers.get(0).paper.getScoreSub()} > 0 ? ' | 主观' + ${questionPapers.get(0).paper.getScoreSub()} + '分' : '')"></p>
+            <p class="do-warn"><i class="fa-solid fa-triangle-exclamation"></i> 请在倒计时结束前提交</p>
+            <div class="do-submit">
+                <button id="manualSubmitBtn" type="button">提交试卷</button>
+            </div>
+        </aside>
+
+        <section class="do-questions">
+            <input type="hidden" name="paperId" th:value="${paperName.paperId}">
+            <input type="hidden" name="examId" th:value="${examId}">
+            <input type="hidden" id="blurCount" name="blurCount" value="0">
+            <input type="hidden" id="visibilityCount" name="visibilityCount" value="0">
+            <input type="hidden" id="copyCount" name="copyCount" value="0">
+            <input type="hidden" id="pasteCount" name="pasteCount" value="0">
+            <input type="hidden" id="outFocusMs" name="outFocusMs" value="0">
+            <input type="hidden" id="timemchine" th:data-candidate-deadline="${#dates.format(candidateDeadline, 'yyyy-MM-dd HH:mm:ss')}">
+
+            <article class="do-question portal-rise" th:each="qb,qbStat:${questionPapers}" th:attr="data-field='optionsSelect'+${qb.question.questionId}">
+                <p class="do-question__title" th:if="${qb.question.questionType=='y'}" th:text="${qbStat.count} + '.（多选）' + ${qb.question.questionName}"></p>
+                <p class="do-question__title" th:if="${qb.question.questionType=='s'}" th:text="${qbStat.count} + '.（主观题）' + ${qb.question.questionName}"></p>
+                <p class="do-question__title" th:if="${qb.question.questionType=='c'}" th:text="${qbStat.count} + '.（组合题）' + ${qb.question.questionName}"></p>
+                <p class="do-question__title" th:if="${qb.question.questionType!='y' and qb.question.questionType!='s' and qb.question.questionType!='c'}" th:text="${qbStat.count} + '. ' + ${qb.question.questionName}"></p>
+
+                <div class="do-options" th:if="${qb.question.questionType=='x'}">
+                    <label class="do-option"><input type="radio" th:name="'optionsSelect'+${qb.question.questionId}" value="A"><span th:text="'A. ' + ${qb.question.getQuestionOpa()}"></span></label>
+                    <label class="do-option"><input type="radio" th:name="'optionsSelect'+${qb.question.questionId}" value="B"><span th:text="'B. ' + ${qb.question.getQuestionOpb()}"></span></label>
+                    <label class="do-option" th:if="${qb.question.getQuestionOpc()}!=null"><input type="radio" th:name="'optionsSelect'+${qb.question.questionId}" value="C"><span th:text="'C. ' + ${qb.question.getQuestionOpc()}"></span></label>
+                    <label class="do-option" th:if="${qb.question.getQuestionOpd()}!=null"><input type="radio" th:name="'optionsSelect'+${qb.question.questionId}" value="D"><span th:text="'D. ' + ${qb.question.getQuestionOpd()}"></span></label>
+                </div>
+
+                <div class="do-options" th:if="${qb.question.questionType=='y'}">
+                    <label class="do-option"><input type="checkbox" th:name="'optionsSelect'+${qb.question.questionId}" value="A"><span th:text="'A. ' + ${qb.question.getQuestionOpa()}"></span></label>
+                    <label class="do-option"><input type="checkbox" th:name="'optionsSelect'+${qb.question.questionId}" value="B"><span th:text="'B. ' + ${qb.question.getQuestionOpb()}"></span></label>
+                    <label class="do-option"><input type="checkbox" th:name="'optionsSelect'+${qb.question.questionId}" value="C"><span th:text="'C. ' + ${qb.question.getQuestionOpc()}"></span></label>
+                    <label class="do-option"><input type="checkbox" th:name="'optionsSelect'+${qb.question.questionId}" value="D"><span th:text="'D. ' + ${qb.question.getQuestionOpd()}"></span></label>
+                </div>
+
+                <div class="do-options" th:if="${qb.question.questionType=='z'}">
+                    <label class="do-option"><input type="radio" th:name="'optionsSelect'+${qb.question.questionId}" value="T"><span th:text="${qb.question.getQuestionOpa()}"></span></label>
+                    <label class="do-option"><input type="radio" th:name="'optionsSelect'+${qb.question.questionId}" value="F"><span th:text="${qb.question.getQuestionOpb()}"></span></label>
+                </div>
+
+                <div class="do-options" th:if="${qb.question.questionType=='s'}">
+                    <textarea class="form-control" th:name="'optionsSelect'+${qb.question.questionId}" rows="5" placeholder="请在此输入您的答案..." style="width:100%; resize:vertical; border:1px solid #e2e8f0; border-radius:8px; padding:12px; font-size:14px;"></textarea>
+                </div>
+                <div class="do-options" th:if="${qb.question.questionType=='c'}">
+                    <div th:if="${qb.question.questionSubJson != null and !qb.question.questionSubJson.isEmpty()}" th:utext="${T(com.zhao.quiz.util.SubQuestionRenderer).render(qb.question.questionSubJson, qb.question.questionId)}"></div>
+                    <textarea th:if="${qb.question.questionSubJson == null or qb.question.questionSubJson.isEmpty()}" class="form-control" th:name="'optionsSelect'+${qb.question.questionId}" rows="6" placeholder="请按小问顺序作答" style="width:100%; resize:vertical; border:1px solid #e2e8f0; border-radius:8px; padding:12px; font-size:14px;"></textarea>
+                </div>
+            </article>
+        </section>
+    </form>
+
+    <div class="portal-foot">© 2026 在线考试系统</div>
+</div>
+
+<script th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
+<script th:inline="javascript">
+    $(function () {
+        var heartbeatUrl = /*[[@{/exam/heartbeat}]]*/ "/exam/heartbeat";
+        var submitted = false;
+        var allowNativeSubmit = false;
+        var confirmCallback = null;
+
+        var $form = $("#examForm");
+        var formEl = $form.get(0);
+        var examId = $("input[name='examId']").val();
+        var $timer = $("#timemchine");
+        var deadlineStr = $timer.data("candidate-deadline");
+        var candidateDeadline = new Date((deadlineStr || "").replace(/-/g, "/")).getTime();
+        var $manualSubmitBtn = $("#manualSubmitBtn");
+        var $confirmDialog = $("#confirmDialog");
+        var $confirmTitle = $("#confirmTitle");
+        var $confirmMessage = $("#confirmMessage");
+        var $confirmOk = $("#confirmOk");
+        var $confirmCancel = $("#confirmCancel");
+
+        function showConfirm(title, message, callback, isDanger) {
+            $confirmTitle.text(title);
+            $confirmMessage.text(message);
+            confirmCallback = callback;
+            $confirmOk.removeClass("confirm-btn-ok confirm-btn-danger");
+            $confirmOk.addClass(isDanger ? "confirm-btn-danger" : "confirm-btn-ok");
+            $confirmDialog.addClass("show");
+        }
+
+        function hideConfirm() {
+            $confirmDialog.removeClass("show");
+            confirmCallback = null;
+        }
+
+        $confirmOk.on("click", function() {
+            var cb = confirmCallback;
+            hideConfirm();
+            if (cb) {
+                cb();
+            }
+        });
+
+        $confirmCancel.on("click", function() {
+            hideConfirm();
+        });
+
+        var metrics = {
+            blurCount: 0,
+            visibilityCount: 0,
+            copyCount: 0,
+            pasteCount: 0,
+            outFocusMs: 0
+        };
+        var blurAt = 0;
+
+        function updateHidden() {
+            $("#blurCount").val(metrics.blurCount);
+            $("#visibilityCount").val(metrics.visibilityCount);
+            $("#copyCount").val(metrics.copyCount);
+            $("#pasteCount").val(metrics.pasteCount);
+            $("#outFocusMs").val(Math.max(0, Math.floor(metrics.outFocusMs)));
+        }
+
+        function riskScore() {
+            var score = 0;
+            score += metrics.blurCount * 6.5;
+            score += metrics.visibilityCount * 9;
+            score += metrics.copyCount * 15;
+            score += metrics.pasteCount * 12;
+            score += (metrics.outFocusMs / 1000) / 18 * 5;
+            return Math.min(100, Math.round(score * 10) / 10);
+        }
+
+        function updateRiskBrief() {
+            var score = riskScore();
+            var level = score >= 75 ? "高" : (score >= 45 ? "中" : "低");
+            var color = score >= 75 ? "#ef4444" : (score >= 45 ? "#f59e0b" : "#10b981");
+            $("#riskBrief").find("strong").text(level + "风险").css("color", color);
+        }
+
+        function syncMetrics() {
+            updateHidden();
+            updateRiskBrief();
+        }
+
+        function heartbeat() {
+            syncMetrics();
+            if (submitted) {
+                return;
+            }
+            $.post(heartbeatUrl, {
+                examId: examId,
+                blurCount: metrics.blurCount,
+                visibilityCount: metrics.visibilityCount,
+                copyCount: metrics.copyCount,
+                pasteCount: metrics.pasteCount,
+                outFocusMs: Math.max(0, Math.floor(metrics.outFocusMs))
+            }).done(function (res) {
+                if (res && res.forceSubmit && !submitted) {
+                    showConfirm("已触发强制交卷", "检测到切屏/失焦，系统将立即交卷。", function () {
+                        doSubmit();
+                    }, true);
+                }
+            });
+        }
+
+        function startBlur() {
+            if (blurAt === 0) {
+                blurAt = Date.now();
+            }
+        }
+
+        function endBlur() {
+            if (blurAt > 0) {
+                metrics.outFocusMs += (Date.now() - blurAt);
+                blurAt = 0;
+            }
+        }
+
+        function formatDuration(ms) {
+            var total = Math.max(0, Math.floor(ms / 1000));
+            var h = Math.floor(total / 3600);
+            var m = Math.floor((total % 3600) / 60);
+            var s = total % 60;
+            return (h < 10 ? "0" + h : h) + ":" + (m < 10 ? "0" + m : m) + ":" + (s < 10 ? "0" + s : s);
+        }
+
+        function tick() {
+            var now = Date.now();
+            var $timerDisplay = $("#timerDisplay");
+            if (isNaN(candidateDeadline)) {
+                $timerDisplay.text("时间异常").addClass("danger");
+                return;
+            }
+
+            var left = candidateDeadline - now;
+            if (left <= 0) {
+                $timerDisplay.text("00:00:00").addClass("danger");
+                autoSubmit();
+                return;
+            }
+            
+            $timerDisplay.text(formatDuration(left));
+            $timerDisplay.removeClass("warning danger");
+            
+            var totalSeconds = Math.floor(left / 1000);
+            if (totalSeconds <= 300) {
+                $timerDisplay.addClass("danger");
+            } else if (totalSeconds <= 600) {
+                $timerDisplay.addClass("warning");
+            }
+        }
+
+        function getUnansweredCount() {
+            var count = 0;
+            $(".do-question").each(function () {
+                var field = $(this).attr("data-field");
+                if (!field) {
+                    return;
+                }
+                var checked = $(this).find("input[name='" + field + "']:checked").length > 0;
+                var textValue = "";
+                $(this).find("textarea").each(function () {
+                    textValue += $.trim($(this).val() || "");
+                });
+                if (!checked && !textValue) {
+                    count++;
+                }
+            });
+            return count;
+        }
+
+        function doSubmit() {
+            if (submitted) {
+                return;
+            }
+            submitted = true;
+            allowNativeSubmit = true;
+            endBlur();
+            syncMetrics();
+            $manualSubmitBtn.prop("disabled", true).text("正在提交...");
+            formEl.submit();
+        }
+
+        function manualSubmit() {
+            if (submitted) {
+                return;
+            }
+            var unanswered = getUnansweredCount();
+            var message = unanswered > 0
+                ? ("还有 " + unanswered + " 题未作答，确认现在提交吗？提交后不能再修改答案。")
+                : "确认提交试卷吗？提交后不能再修改答案。";
+            showConfirm("确认提交", message, function() {
+                doSubmit();
+            }, false);
+        }
+
+        function exitExam() {
+            if (submitted) {
+                return;
+            }
+            showConfirm("确认退出", "确定要退出考试吗？退出后将无法重新进入，系统将自动提交您的试卷。", function() {
+                doSubmit();
+            }, true);
+        }
+
+        function autoSubmit() {
+            if (submitted) {
+                return;
+            }
+            doSubmit();
+        }
+
+        function triggerForceSubmitOnce(reason) {
+            if (submitted) {
+                return;
+            }
+            showConfirm("已触发强制交卷", reason, function () {
+                doSubmit();
+            }, true);
+        }
+
+        window.addEventListener("blur", function () {
+            metrics.blurCount += 1;
+            startBlur();
+            triggerForceSubmitOnce("检测到页面失焦，系统将立即交卷。");
+        });
+
+        window.addEventListener("focus", function () {
+            endBlur();
+        });
+
+        document.addEventListener("visibilitychange", function () {
+            if (document.visibilityState === "hidden") {
+                metrics.visibilityCount += 1;
+                startBlur();
+                triggerForceSubmitOnce("检测到切屏，系统将立即交卷。");
+            } else {
+                endBlur();
+            }
+        });
+
+        document.addEventListener("copy", function () {
+            metrics.copyCount += 1;
+            updateRiskBrief();
+        });
+
+        document.addEventListener("paste", function () {
+            metrics.pasteCount += 1;
+            updateRiskBrief();
+        });
+
+        $manualSubmitBtn.on("click", function () {
+            manualSubmit();
+        });
+
+        $form.on("submit", function (event) {
+            if (!allowNativeSubmit) {
+                event.preventDefault();
+                manualSubmit();
+            }
+        });
+
+        $("#noticeAgree").on("change", function () {
+            $("#startExamBtn").prop("disabled", !$(this).is(":checked"));
+        });
+
+        $("#startExamBtn").on("click", function () {
+            if (!$("#noticeAgree").is(":checked")) {
+                return;
+            }
+            $("#examNotice").fadeOut(160);
+        });
+
+        history.pushState({exam: true}, "", location.href);
+        window.addEventListener("popstate", function(e) {
+            if (submitted) {
+                return;
+            }
+            history.pushState({exam: true}, "", location.href);
+            exitExam();
+        });
+
+        tick();
+        updateRiskBrief();
+        setInterval(tick, 1000);
+        setInterval(heartbeat, 15000);
+    });
 </script>
 </body>
 </html>

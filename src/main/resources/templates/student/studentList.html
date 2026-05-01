@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="assets/css/bootstrap.min.css" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i">
     <link rel="stylesheet" href="assets/css/ready.css" th:href="@{/assets/css/ready.css}">
+    <link rel="stylesheet" href="assets/css/admin-portal.css" th:href="@{/assets/css/admin-portal.css}">
     <link rel="stylesheet" href="assets/css/demo.css" th:href="@{/assets/css/demo.css}">
 </head>
 <body>
@@ -28,7 +29,16 @@
                         <div class="card"> </div>
                         <div class="card">
                             <div class="card-body">
-                                <table class="table table-head-bg-success">
+                                <div class="d-flex flex-wrap align-items-center mb-3" style="gap:8px;">
+                                    <input id="studentSearch" type="text" class="form-control form-control-sm" style="max-width:260px;" placeholder="搜索姓名/账号/班级">
+                                    <select id="studentPageSize" class="form-control form-control-sm" style="width:110px;">
+                                        <option value="10">10/页</option>
+                                        <option value="20">20/页</option>
+                                        <option value="50">50/页</option>
+                                    </select>
+                                    <button type="button" id="studentExport" class="btn btn-sm btn-outline-primary">导出CSV</button>
+                                </div>
+                                <table id="studentTable" class="table table-head-bg-success">
                                     <thead>
                                     <tr>
                                         <th scope="col">#</th>
@@ -37,6 +47,7 @@
                                         <th scope="col">性别</th>
                                         <th scope="col">邮箱</th>
                                         <th scope="col">密码</th>
+                                        <th scope="col">年级</th>
                                         <th scope="col">班级</th>
                                         <th scope="col">操作</th>
                                     </tr>
@@ -48,7 +59,8 @@
                                         <td th:text="${stu.studentAccount}"></td>
                                         <td th:text="${stu.studentGender}==0?'女':'男'"></td>
                                         <td th:text="${#strings.abbreviate(stu.studentEmail,15)}"></td>
-                                        <td th:text="${stu.studentPwd}"></td>
+                                        <td>******</td>
+                                        <td th:text="${stu.studentGrade}"></td>
                                         <td th:text="${stu.classe.classeName}"></td>
                                         <td>
                                             <u th:if="${session.logerd.power==1}">
@@ -59,6 +71,7 @@
                                     </tr>
                                     </tbody>
                                 </table>
+                                <div id="studentPager" class="mt-2"></div>
                             </div>
                         </div>
                     </div>
@@ -75,7 +88,18 @@
 <!--映入jquery，src-->
 <script src="assets/js/core/jquery.3.2.1.min.js" th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
 <script th:src="@{/webjars/layer/src/layer.js}"></script>
+<script th:src="@{/assets/js/admin-table-tools.js}"></script>
 <script>
+    AdminTableTools.bindTable({
+        tableSelector: "#studentTable",
+        searchInputSelector: "#studentSearch",
+        pageSizeSelector: "#studentPageSize",
+        pagerSelector: "#studentPager",
+        exportBtnSelector: "#studentExport",
+        exportFileName: "students.csv",
+        defaultPageSize: 10
+    });
+
     //删除指定id教师
     $(".deleteBtn").click(function () {
         //获取uri
@@ -95,3 +119,4 @@
 </script>
 </body>
 </html>
+

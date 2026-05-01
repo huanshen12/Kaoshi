@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhao.quiz.mapper.GradeMapper">
+
+    <resultMap id="GradeResult" type="com.zhao.quiz.domain.Grade">
+        <id property="gradeId" column="grade_id"/>
+        <result property="gradeName" column="grade_name"/>
+        <result property="isActive" column="is_active"/>
+    </resultMap>
+
+    <select id="getAll" resultMap="GradeResult">
+        select * from grade order by grade_name desc
+    </select>
+
+    <select id="getById" resultMap="GradeResult">
+        select * from grade where grade_id = #{gradeId}
+    </select>
+
+    <select id="getActive" resultMap="GradeResult">
+        select * from grade where is_active = 1 order by grade_name desc
+    </select>
+
+    <insert id="add" parameterType="com.zhao.quiz.domain.Grade">
+        insert into grade (grade_name, is_active) values (#{gradeName}, #{isActive})
+    </insert>
+
+    <update id="update" parameterType="com.zhao.quiz.domain.Grade">
+        update grade set grade_name = #{gradeName}, is_active = #{isActive} where grade_id = #{gradeId}
+    </update>
+
+    <delete id="delete">
+        delete from grade where grade_id = #{gradeId}
+    </delete>
+
+</mapper>

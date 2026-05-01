@@ -1,8 +1,6 @@
 package com.zhao.quiz.domain;
 
-import lombok.*;
-
-import java.util.Date;
+import lombok.Data;
 
 @Data
 public class Student {
@@ -13,9 +11,12 @@ public class Student {
     private String studentEmail;
     private String studentPwd;
     private int classeId;
+    private String studentGrade;
+    private Integer gradeId;
     private Classe classe;
+    private Grade grade;
 
-    public Student(int studentId, String studentName, String studentAccount, String studentGender, String studentEmail, String studentPwd, int classId, Classe classe) {
+    public Student(int studentId, String studentName, String studentAccount, String studentGender, String studentEmail, String studentPwd, int classId, String studentGrade, Classe classe) {
         this.studentId = studentId;
         this.studentName = studentName;
         this.studentAccount = studentAccount;
@@ -23,6 +24,7 @@ public class Student {
         this.studentEmail = studentEmail;
         this.studentPwd = studentPwd;
         this.classeId = classId;
+        this.studentGrade = studentGrade;
         this.classe = classe;
     }
 

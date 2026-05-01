@@ -3,111 +3,195 @@
         PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.zhao.quiz.mapper.PaperMapper">
-	<!--根据paperid查询试题集合-->
-	<!--通过resultMap包含resultMap实现嵌套-->
-	<resultMap type="com.zhao.quiz.domain.QuestionPaper" id="questionPaperResult">
-		<id column="id" property="id" />
-		<result property="questionId" column="question_id" />
-		<result property="paperId" column="paper_id" />
-		<association property="question" javaType="com.zhao.quiz.domain.Question">
-			<id property="questionId" column="question_id"/>
-			<result property="questionType" column="question_type"/>
-			<result property="questionCourse" column="question_course"/>
-        	<result property="questionName" column="question_name"/>
-        	<result property="questionOpa" column="question_opa"/>
-        	<result property="questionOpb" column="question_opb"/>
-        	<result property="questionOpc" column="question_opc"/>
-        	<result property="questionOpd" column="question_opd"/>
-        	<result property="questionOpright" column="question_opright"/>
-		</association>
-		<association property="paper" javaType="com.zhao.quiz.domain.Paper">
-			<id property="paperId" column="paper_id" />
-			<result property="paperName" column="paper_name"></result>
-			<result property="scoreSin" column="score_sin"></result>
-			<result property="scoreChe" column="score_che"></result>
-			<result property="scoreJug" column="score_jug"></result>
-		</association>
-	</resultMap>
-	<!--查询所有试题-->
-	<select id="paperQueryALlQuestionById" resultMap="questionPaperResult">
-		SELECT * FROM
-			question_paper qp
-				LEFT JOIN question q
-					on qp.question_id=q.question_id
-						LEFT JOIN paper p
-					on qp.paper_id=p.paper_id
-			where qp.paper_id=#{id}
-	</select>
-	<!--按照题型分类查询-->
-	<select id="paperQueryALlQuestionByIdOrderByType" resultMap="questionPaperResult">
-		SELECT * FROM
-			question_paper qp
-				LEFT JOIN question q
-					on qp.question_id=q.question_id
-						LEFT JOIN paper p
-					on qp.paper_id=p.paper_id
-			where qp.paper_id=#{id} order by question_type
-	</select>
-	<!--查询所有试卷-->
+    <resultMap type="com.zhao.quiz.domain.QuestionPaper" id="questionPaperResult">
+        <id column="id" property="id"/>
+        <result property="questionId" column="question_id"/>
+        <result property="paperId" column="paper_id"/>
+        <association property="question" javaType="com.zhao.quiz.domain.Question">
+            <id property="questionId" column="question_id"/>
+            <result property="questionType" column="question_type"/>
+            <result property="questionCourse" column="question_course"/>
+            <result property="questionName" column="question_name"/>
+            <result property="questionOpa" column="question_opa"/>
+            <result property="questionOpb" column="question_opb"/>
+            <result property="questionOpc" column="question_opc"/>
+            <result property="questionOpd" column="question_opd"/>
+            <result property="questionOpright" column="question_opright"/>
+            <result property="ownerTeacherId" column="owner_teacher_id"/>
+            <result property="visibility" column="q_visibility"/>
+            <result property="questionSubJson" column="question_sub_json"/>
+        </association>
+        <association property="paper" javaType="com.zhao.quiz.domain.Paper">
+            <id property="paperId" column="paper_id"/>
+            <result property="paperName" column="paper_name"/>
+            <result property="scoreSin" column="score_sin"/>
+            <result property="scoreChe" column="score_che"/>
+            <result property="scoreChePartial" column="score_che_partial"/>
+            <result property="scoreJug" column="score_jug"/>
+            <result property="scoreSub" column="score_sub"/>
+            <result property="ownerTeacherId" column="p_owner_teacher_id"/>
+            <result property="visibility" column="p_visibility"/>
+        </association>
+    </resultMap>
+
+    <select id="paperQueryALlQuestionById" resultMap="questionPaperResult">
+        SELECT qp.id,
+               qp.question_id,
+               qp.paper_id,
+               q.question_type,
+               q.question_course,
+               q.question_name,
+               q.question_opa,
+               q.question_opb,
+               q.question_opc,
+               q.question_opd,
+               q.question_opright,
+               q.owner_teacher_id,
+               q.visibility as q_visibility,
+               q.question_sub_json,
+               p.paper_name,
+               p.score_sin,
+               p.score_che,
+               p.score_che_partial,
+               p.score_jug,
+               p.score_sub,
+               p.owner_teacher_id as p_owner_teacher_id,
+               p.visibility as p_visibility
+        FROM question_paper qp
+                 LEFT JOIN question q on qp.question_id=q.question_id
+                 LEFT JOIN paper p on qp.paper_id=p.paper_id
+        where qp.paper_id=#{id}
+    </select>
+
+    <select id="paperQueryALlQuestionByIdOrderByType" resultMap="questionPaperResult">
+        SELECT qp.id,
+               qp.question_id,
+               qp.paper_id,
+               q.question_type,
+               q.question_course,
+               q.question_name,
+               q.question_opa,
+               q.question_opb,
+               q.question_opc,
+               q.question_opd,
+               q.question_opright,
+               q.owner_teacher_id,
+               q.visibility as q_visibility,
+               q.question_sub_json,
+               p.paper_name,
+               p.score_sin,
+               p.score_che,
+               p.score_che_partial,
+               p.score_jug,
+               p.score_sub,
+               p.owner_teacher_id as p_owner_teacher_id,
+               p.visibility as p_visibility
+        FROM question_paper qp
+                 LEFT JOIN question q on qp.question_id=q.question_id
+                 LEFT JOIN paper p on qp.paper_id=p.paper_id
+        where qp.paper_id=#{id}
+        order by question_type
+    </select>
+
     <select id="queryAll" resultType="com.zhao.quiz.domain.Paper">
-		select * from paper
-	</select>
-	<!--根据id查试卷名-->
+        select * from paper
+    </select>
+
     <select id="queryPaperNameById" resultType="com.zhao.quiz.domain.Paper">
-		select paper_name from paper where paper_id=#{id}
-	</select>
+        select paper_id, paper_name, score_sin, score_che, score_che_partial, score_jug, score_sub, owner_teacher_id, visibility, subject_id from paper where paper_id=#{id}
+    </select>
 
-	<!--查询paperid对应的所有试题id-->
     <select id="queryALlQuestionIdInPaperById" resultType="com.zhao.quiz.domain.Question">
-		select question_id from question_paper where paper_id=#{paperId}
-	</select>
+        select question_id from question_paper where paper_id=#{paperId}
+    </select>
 
-	<!--查询不是班主任得试卷-->
-	<select id="queryALlQuestionId" resultType="com.zhao.quiz.domain.Question">
-		SELECT question_id FROM question_paper
-	</select>
+    <select id="queryALlQuestionId" resultType="com.zhao.quiz.domain.Question">
+        SELECT question_id FROM question_paper
+    </select>
 
-	<!--根据id查询试卷-->
-	<select id="queryPaperById" resultType="com.zhao.quiz.domain.Paper">
-		select * from paper where (paper_id) = #{id}
-	</select>
+    <select id="queryPaperNotAdvisor" resultType="com.zhao.quiz.domain.Paper">
+        select * from paper
+    </select>
 
-	<!--添加试卷-->
-	<insert id="addPaper">
-		insert into
-		paper
-			(paper_name,score_sin,score_che,score_jug)
-		values
-			(#{paperName},#{scoreSin},#{scoreChe},#{scoreJug})
-	</insert>
+    <select id="queryPaperById" resultType="com.zhao.quiz.domain.Paper">
+        select * from paper where (paper_id) = #{id}
+    </select>
 
-	<!--添加试题到试卷通过id-->
-	<insert id="AddQuestionToPaperById" parameterType="com.zhao.quiz.domain.QuestionPaper">
-		insert into
-			question_paper
-				(question_id,paper_id)
-			values
-				(#{questionId},#{paperId})
-	</insert>
+    <insert id="addPaper" useGeneratedKeys="true" keyProperty="paperId">
+        insert into paper
+        (paper_name,score_sin,score_che,score_che_partial,score_jug,score_sub,owner_teacher_id,visibility,subject_id)
+        values
+            (#{paperName},#{scoreSin},#{scoreChe},#{scoreChePartial},#{scoreJug},#{scoreSub},#{ownerTeacherId},#{visibility},#{subjectId})
+    </insert>
 
-	<!--更改试卷信息根据id-->
-	<update id="editPaper" parameterType="com.zhao.quiz.domain.Paper">
-		update
-			paper
-		set
-			paper_name=#{paperName},score_sin=#{scoreSin},score_che=#{scoreChe},score_jug=#{scoreJug}
-		where
-			paper_id = #{paperId}
-	</update>
+    <insert id="AddQuestionToPaperById" parameterType="com.zhao.quiz.domain.QuestionPaper">
+        insert into question_paper
+        (question_id,paper_id)
+        values
+            (#{questionId},#{paperId})
+    </insert>
 
-	<!--根据试卷id删除-->
-	<delete id="deletePaperById">
-		delete from paper where paper_id = #{paperId}
-	</delete>
+    <update id="editPaper" parameterType="com.zhao.quiz.domain.Paper">
+        update paper
+        set paper_name=#{paperName},score_sin=#{scoreSin},score_che=#{scoreChe},score_che_partial=#{scoreChePartial},score_jug=#{scoreJug},score_sub=#{scoreSub},visibility=#{visibility},subject_id=#{subjectId}
+        where paper_id = #{paperId}
+    </update>
 
-	<delete id="detachQuestionById" parameterType="Integer">
-		delete from question_paper
-			where id=#{id}
-	</delete>
+    <delete id="deletePaperById">
+        delete from paper where paper_id = #{paperId}
+    </delete>
 
+    <delete id="detachQuestionById" parameterType="Integer">
+        delete from question_paper
+        where id=#{id}
+    </delete>
+
+    <select id="paperQueryALlQuestionIDByPaperIdOrderByType" resultMap="questionPaperResult">
+        SELECT qp.id,
+               qp.question_id,
+               qp.paper_id,
+               q.question_type,
+               q.question_course,
+               q.question_name,
+               q.question_opa,
+               q.question_opb,
+               q.question_opc,
+               q.question_opd,
+               q.question_opright,
+               q.owner_teacher_id,
+               q.visibility as q_visibility,
+               q.question_sub_json,
+               p.paper_name,
+               p.score_sin,
+               p.score_che,
+               p.score_che_partial,
+               p.score_jug,
+               p.score_sub,
+               p.owner_teacher_id as p_owner_teacher_id,
+               p.visibility as p_visibility
+        FROM question_paper qp
+                 LEFT JOIN question q on qp.question_id=q.question_id
+                 LEFT JOIN paper p on qp.paper_id=p.paper_id
+        where qp.paper_id=#{paperId}
+        order by question_type
+    </select>
+
+    <select id="queryPaperShareByPaperId" resultType="java.util.Map">
+        select ps.teacher_id   as teacherId,
+               ps.can_edit     as canEdit,
+               t.teacher_name  as teacherName,
+               t.teacher_account as teacherAccount
+        from paper_share ps
+                 left join teacher t on ps.teacher_id = t.teacher_id
+        where ps.paper_id = #{paperId}
+    </select>
+
+    <delete id="clearPaperShare" parameterType="Integer">
+        delete from paper_share where paper_id = #{paperId}
+    </delete>
+
+    <insert id="addPaperShare">
+        insert into paper_share (paper_id, teacher_id, can_edit)
+        values (#{paperId}, #{teacherId}, #{canEdit})
+    </insert>
 </mapper>

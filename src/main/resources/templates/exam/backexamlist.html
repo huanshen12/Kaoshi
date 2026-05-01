@@ -1,89 +1,266 @@
 <!DOCTYPE html>
-<html lang="en"	xmlns:th="http://www.thymeleaf.org">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <title>在线考试系统后台试题卷管理页面</title>
-    <meta content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, shrink-to-fit=no' name='viewport' />
-    <link rel="stylesheet" href="assets/css/bootstrap.min.css" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i">
-    <link rel="stylesheet" href="assets/css/ready.css" th:href="@{/assets/css/ready.css}">
-    <link rel="stylesheet" href="assets/css/demo.css" th:href="@{/assets/css/demo.css}">
+    <meta charset="UTF-8">
+    <title>在线考试系统后台 - 考试管理与驾驶舱</title>
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, shrink-to-fit=no" name="viewport"/>
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,400,600,700,800">
+    <link rel="stylesheet" th:href="@{/assets/css/ready.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/admin-portal.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/demo.css}">
 </head>
 <body>
 <div class="wrapper">
-    <!--header-->
     <div th:replace="commons/bar::header"></div>
-
-    <!--slidebar-->
     <div th:replace="commons/bar::#sidebar(activeUri='/exam/getAllExam')"></div>
 
-    <!--main panel-->
     <div class="main-panel">
         <div class="content">
             <div class="container-fluid">
-                <h4 class="page-title">考试管理页面</h4>
+                <h4 class="page-title">考试管理驾驶舱</h4>
+
+                <div class="row mb-2">
+                    <div class="col-md-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <small class="text-muted">进行中考试</small>
+                                <h2 id="metricActiveExam" class="mb-0">0</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <small class="text-muted">在线考生</small>
+                                <h2 id="metricOnlineStudent" class="mb-0">0</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <small class="text-muted">已交卷会话</small>
+                                <h2 id="metricSubmitted" class="mb-0">0</h2>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-3">
+                        <div class="card">
+                            <div class="card-body">
+                                <small class="text-muted">疑似异常会话</small>
+                                <h2 id="metricSuspicious" class="mb-0 text-danger">0</h2>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="row">
-                    <div class="col-md-2"><h2><a class="btn btn-success" href="#" th:href="@{/exam/toAddExam}">增加考试</a></h2> </div>
+                    <div class="col-lg-7">
+                        <div class="card">
+                            <div class="card-header"><strong>考试进度总览（实时）</strong></div>
+                            <div class="card-body p-2">
+                                <div class="table-responsive">
+                                    <table class="table table-sm table-head-bg-success mb-0">
+                                        <thead>
+                                        <tr>
+                                            <th>考试ID</th>
+                                            <th>试卷</th>
+                                            <th>进场</th>
+                                            <th>在考</th>
+                                            <th>已交</th>
+                                            <th>均分</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody id="overviewBody">
+                                        <tr><td colspan="6" class="text-center text-muted">暂无实时数据</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-lg-5">
+                        <div class="card">
+                            <div class="card-header"><strong>风险监测（切屏/复制粘贴）</strong></div>
+                            <div class="card-body p-2">
+                                <div class="table-responsive">
+                                    <table class="table table-sm mb-0">
+                                        <thead>
+                                        <tr>
+                                            <th>学生</th>
+                                            <th>考试</th>
+                                            <th>风险</th>
+                                            <th>详情</th>
+                                        </tr>
+                                        </thead>
+                                        <tbody id="suspiciousBody">
+                                        <tr><td colspan="4" class="text-center text-muted">暂无风险记录</td></tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-2"><h2><a class="btn btn-success" th:href="@{/exam/toAddExam}">增加考试</a></h2></div>
                     <div class="col-md-12">
                         <div class="card">
                             <div class="card-body">
-                                <table class="table table-head-bg-success">
+                                <div class="d-flex flex-wrap align-items-center mb-3" style="gap:8px;">
+                                    <input id="examSearch" type="text" class="form-control form-control-sm" style="max-width:260px;" placeholder="搜索考试试卷或状态">
+                                    <select id="examPageSize" class="form-control form-control-sm" style="width:110px;">
+                                        <option value="10">10/页</option>
+                                        <option value="20">20/页</option>
+                                        <option value="50">50/页</option>
+                                    </select>
+                                    <button type="button" id="examExport" class="btn btn-sm btn-outline-primary">导出CSV</button>
+                                </div>
+                                <table id="examTable" class="table table-head-bg-success">
                                     <thead>
                                     <tr>
-                                        <th scope="col">#</th>
-                                        <th scope="col">考试试卷</th>
-                                        <th scope="col">开始时间</th>
-                                        <th scope="col">结束时间</th>
-                                        <th scope="col">操作</th>
+                                        <th>#</th>
+                                        <th>考试试卷</th>
+                                        <th>参考班级</th>
+                                        <th>开始时间</th>
+                                        <th>结束时间</th>
+                                        <th>状态</th>
+                                        <th>操作</th>
                                     </tr>
                                     </thead>
                                     <tbody>
                                     <tr th:each="exa,exaStat:${Exams}">
                                         <td th:text="${exaStat.count}"></td>
                                         <td th:text="${exa.paper.paperName}"></td>
+                                        <td><small th:text="${exa.targetClasseNames}"></small></td>
                                         <td th:text="${#dates.format(exa.examBegin, 'yyyy-MM-dd HH:mm')}"></td>
                                         <td th:text="${#dates.format(exa.examEnd, 'yyyy-MM-dd HH:mm')}"></td>
+                                        <td class="exam-status"
+                                            th:data-begin="${#dates.format(exa.examBegin, 'yyyy-MM-dd HH:mm:ss')}"
+                                            th:data-end="${#dates.format(exa.examEnd, 'yyyy-MM-dd HH:mm:ss')}">计算中</td>
                                         <td>
+                                            <a class="btn btn-sm btn-outline-info"
+                                               th:href="@{/exam/createFromTemplate(templateExamId=${exa.examId},daysShift=7)}">+7天复用</a>
                                             <button th:attr="del_uri=@{/exam/deleteExam/}+${exa.examId}" class="btn btn-sm btn-danger deleteBtn">删除</button>
                                         </td>
-                                        <td class="text-warning" th:if="${#dates.format(exa.examEnd, 'yyyy-MM-dd HH:mm:ss')}<${#dates.format(new java.util.Date().getTime(), 'yyyy-MM-dd HH:mm:ss')}" th:text="已考"></td>
                                     </tr>
                                     </tbody>
                                 </table>
+                                <div id="examPager" class="mt-2"></div>
                             </div>
                         </div>
                     </div>
                 </div>
             </div>
         </div>
-        <!--footer-->
         <div th:replace="commons/bar::footer"></div>
     </div>
 </div>
-//删除表单
-<form id="deleteClasseForm" method="post">
+
+<form id="deleteExamForm" method="post">
     <input type="hidden" name="_method" value="delete">
 </form>
-<!--映入jclary，src-->
-<script src="assets/js/core/jquery.3.2.1.min.js" th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
+
+<script th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
 <script th:src="@{/webjars/layer/src/layer.js}"></script>
-<script>
-    //删除指定id试题
+<script th:src="@{/assets/js/admin-table-tools.js}"></script>
+<script th:inline="javascript">
+    var dashboardUrl = /*[[@{/exam/dashboardData}]]*/ "/exam/dashboardData";
+    function renderExamStatus() {
+        var now = new Date().getTime();
+        $(".exam-status").each(function () {
+            var begin = new Date(($(this).data("begin") || "").replace(/-/g, "/")).getTime();
+            var end = new Date(($(this).data("end") || "").replace(/-/g, "/")).getTime();
+            if (isNaN(begin) || isNaN(end)) {
+                $(this).text("未知").removeClass().addClass("exam-status text-muted");
+                return;
+            }
+            if (now < begin) {
+                $(this).text("未开始").removeClass().addClass("exam-status text-info");
+            } else if (now <= end) {
+                $(this).text("进行中").removeClass().addClass("exam-status text-success");
+            } else {
+                $(this).text("已结束").removeClass().addClass("exam-status text-warning");
+            }
+        });
+    }
+
+    function renderDashboard(data) {
+        $("#metricActiveExam").text(data.activeExamCount || 0);
+        $("#metricOnlineStudent").text(data.onlineStudents || 0);
+        $("#metricSubmitted").text(data.submitCount || 0);
+        $("#metricSuspicious").text(data.suspiciousCount || 0);
+
+        var examRows = data.examOverview || [];
+        if (!examRows.length) {
+            $("#overviewBody").html('<tr><td colspan="6" class="text-center text-muted">暂无实时数据</td></tr>');
+        } else {
+            var html = "";
+            examRows.forEach(function (row) {
+                html += "<tr>"
+                    + "<td>" + (row.examId || "") + "</td>"
+                    + "<td>" + (row.paperName || "") + "</td>"
+                    + "<td>" + (row.entered || 0) + "</td>"
+                    + "<td>" + (row.inProgress || 0) + "</td>"
+                    + "<td>" + (row.submitted || 0) + "</td>"
+                    + "<td>" + (row.avgScore || 0) + "</td>"
+                    + "</tr>";
+            });
+            $("#overviewBody").html(html);
+        }
+
+        var suspicious = data.suspiciousList || [];
+        if (!suspicious.length) {
+            $("#suspiciousBody").html('<tr><td colspan="4" class="text-center text-muted">暂无风险记录</td></tr>');
+        } else {
+            var sh = "";
+            suspicious.forEach(function (row) {
+                var detail = "切屏:" + row.blurCount + " 可见切换:" + row.visibilityCount + " 复制:" + row.copyCount + " 粘贴:" + row.pasteCount;
+                sh += "<tr>"
+                    + "<td>" + (row.studentName || "-") + "</td>"
+                    + "<td>" + (row.examName || "-") + "</td>"
+                    + "<td><span class='text-danger'>" + (row.riskScore || 0) + "</span></td>"
+                    + "<td><small>" + detail + "</small></td>"
+                    + "</tr>";
+            });
+            $("#suspiciousBody").html(sh);
+        }
+    }
+
+    function loadDashboard() {
+        $.getJSON(dashboardUrl, function (res) {
+            renderDashboard(res || {});
+        });
+    }
+
+    renderExamStatus();
+    loadDashboard();
+    setInterval(function () {
+        renderExamStatus();
+        loadDashboard();
+    }, 5000);
+
+    AdminTableTools.bindTable({
+        tableSelector: "#examTable",
+        searchInputSelector: "#examSearch",
+        pageSizeSelector: "#examPageSize",
+        pagerSelector: "#examPager",
+        exportBtnSelector: "#examExport",
+        exportFileName: "exams.csv",
+        defaultPageSize: 10
+    });
+
     $(".deleteBtn").click(function () {
-        //获取uri
-        // $(this).attr("del_uri")
-        //提交表单
-        // $("#deleteClasseForm").attr("action",$(this).attr("del_uri")).submit();
-        if(confirm("确实要删除吗？")){
-            //提交表单
-            $("#deleteClasseForm").attr("action",$(this).attr("del_uri")).submit();
-            layer.msg("删除成功", {time:2000, icon:6});
-        }else {
-            layer.msg("删除取消", {time:2000, icon:5, shift:6});
+        if (confirm("确实要删除吗？")) {
+            $("#deleteExamForm").attr("action", $(this).attr("del_uri")).submit();
+            layer.msg("删除成功", {time: 2000, icon: 6});
+        } else {
+            layer.msg("删除取消", {time: 2000, icon: 5, shift: 6});
         }
         return false;
     });
-
 </script>
 </body>
 </html>

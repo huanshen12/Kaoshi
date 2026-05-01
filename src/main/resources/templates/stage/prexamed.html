@@ -1,57 +1,531 @@
 <!DOCTYPE html>
-<html lang="en"	xmlns:th="http://www.thymeleaf.org">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="utf-8">
+    <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!-- 上述3个meta标签*必须*放在最前面，任何其他内容都*必须*跟随其后！ -->
-    <meta name="description" content="">
-    <meta name="author" content="">
-    <link rel="icon" href="../../favicon.ico">
-    <title>在线考试系统首页</title>
-    <!-- Bootstrap core CSS -->
-    <link href="#" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.min.css}" rel="stylesheet">
+    <title>在线考试系统 - 学生中心</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/assets/css/student-center-enterprise.css?v=20260420d" th:href="@{/assets/css/student-center-enterprise.css(v=20260420d)}">
+    <style>
+        .stu-shell {
+            width: min(95vw, 1420px);
+            margin: 0 auto;
+            padding: 16px 12px 36px;
+        }
+
+        .stu-topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 14px 18px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.72);
+            box-shadow: 0 12px 30px rgba(30, 64, 175, 0.08);
+            backdrop-filter: blur(12px);
+        }
+
+        .stu-brand {
+            font-weight: 700;
+            color: #0f172a;
+            letter-spacing: .3px;
+        }
+
+        .stu-nav,
+        .stu-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .stu-btn {
+            border: 1px solid #dbe4f3;
+            border-radius: 12px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #1e3a8a;
+            padding: 8px 14px;
+            font-size: 14px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all .18s ease;
+        }
+
+        .stu-btn:hover {
+            text-decoration: none;
+            color: #1d4ed8;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, .14);
+        }
+
+        .stu-btn.is-active,
+        .stu-btn--primary {
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: #fff;
+            border-color: transparent;
+            box-shadow: 0 10px 24px rgba(37, 99, 235, .24);
+        }
+
+        .stu-layout {
+            margin-top: 20px;
+            display: grid;
+            grid-template-columns: 7fr 3fr;
+            gap: 24px;
+            align-items: start;
+        }
+
+        .stu-stack {
+            display: grid;
+            gap: 24px;
+        }
+
+        .stu-card {
+            background: #fff;
+            border-radius: 20px;
+            box-shadow: 0 14px 34px rgba(15, 23, 42, 0.09);
+            border: 1px solid rgba(255, 255, 255, 0.86);
+            padding: 22px;
+        }
+
+        .welcome-card {
+            display: grid;
+            grid-template-columns: 1.2fr .8fr;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .welcome-card h1 {
+            margin: 0;
+            font-size: 32px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .welcome-tip {
+            margin-top: 10px;
+            font-size: 15px;
+            color: #475569;
+        }
+
+        .flow-mini {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .flow-node {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 10px;
+            border-radius: 12px;
+            background: #eff6ff;
+            color: #1e40af;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .flow-arrow {
+            color: #93c5fd;
+            font-size: 12px;
+        }
+
+        .task-card {
+            border: 2px solid #bfdbfe;
+            background: linear-gradient(180deg, #f8fbff 0%, #ffffff 100%);
+        }
+
+        .task-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .task-title {
+            margin: 0;
+            font-size: 34px;
+            font-weight: 800;
+            color: #0f172a;
+            line-height: 1.2;
+        }
+
+        .task-time {
+            margin-top: 8px;
+            color: #334155;
+            font-size: 15px;
+        }
+
+        .countdown-box {
+            min-width: 220px;
+            border-radius: 16px;
+            background: linear-gradient(135deg, #e0ecff, #dbeafe);
+            border: 1px solid #bfdbfe;
+            padding: 14px 16px;
+            text-align: center;
+        }
+
+        .countdown-box small {
+            display: block;
+            font-size: 12px;
+            color: #1e3a8a;
+            margin-bottom: 4px;
+        }
+
+        .countdown-text {
+            font-size: 30px;
+            font-weight: 800;
+            color: #1d4ed8;
+            letter-spacing: 1px;
+        }
+
+        .task-bottom {
+            margin-top: 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+        }
+
+        .task-status {
+            color: #475569;
+            font-size: 14px;
+        }
+
+        .side-title {
+            margin: 0 0 12px;
+            font-size: 18px;
+            color: #1f2937;
+            font-weight: 700;
+        }
+
+        .overview-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 14px;
+        }
+
+        .overview-item {
+            border-radius: 14px;
+            background: #f8fbff;
+            border: 1px solid #e6eefc;
+            padding: 14px;
+            min-height: 96px;
+        }
+
+        .overview-item h4 {
+            margin: 0;
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .overview-item strong {
+            margin-top: 8px;
+            display: block;
+            font-size: 28px;
+            color: #0f172a;
+            font-weight: 800;
+            line-height: 1;
+        }
+
+        .overview-item p {
+            margin: 8px 0 0;
+            font-size: 13px;
+            color: #475569;
+            line-height: 1.5;
+        }
+
+        .record-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+        }
+
+        .record-table th,
+        .record-table td {
+            text-align: left;
+            padding: 10px 6px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 13px;
+            color: #334155;
+        }
+
+        .record-table th {
+            font-size: 12px;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .mini-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 2px 8px;
+            border-radius: 999px;
+            background: #eaf2ff;
+            color: #1e40af;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .tool-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .tool-item {
+            background: #f8fbff;
+            border-radius: 14px;
+            padding: 14px 10px;
+            text-decoration: none;
+            color: #1e3a8a;
+            font-weight: 600;
+            display: grid;
+            justify-items: center;
+            gap: 8px;
+            min-height: 110px;
+            transition: transform .18s ease, box-shadow .18s ease;
+        }
+
+        .tool-item:hover {
+            text-decoration: none;
+            color: #1d4ed8;
+            transform: translateY(-2px);
+            box-shadow: 0 12px 26px rgba(59, 130, 246, .17);
+        }
+
+        .tool-item i {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: grid;
+            place-items: center;
+            background: #dbeafe;
+            color: #2563eb;
+            font-size: 16px;
+        }
+
+        .plan-list {
+            margin: 0;
+            padding: 0;
+            list-style: none;
+            display: grid;
+            gap: 10px;
+        }
+
+        .plan-list li {
+            border-radius: 12px;
+            background: #f8fbff;
+            border: 1px solid #e8eefb;
+            padding: 10px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            font-size: 13px;
+            color: #334155;
+        }
+
+        .plan-list .right {
+            color: #1d4ed8;
+            font-weight: 700;
+            white-space: nowrap;
+            text-decoration: none;
+        }
+
+        .tips-list {
+            margin: 0;
+            padding-left: 18px;
+            display: grid;
+            gap: 8px;
+            color: #4b5563;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 1120px) {
+            .stu-layout { grid-template-columns: 1fr; }
+            .welcome-card { grid-template-columns: 1fr; }
+            .task-top { flex-direction: column; align-items: flex-start; }
+            .overview-grid { grid-template-columns: 1fr; }
+        }
+    </style>
 </head>
-<body>
-<div class="container">
-    <!--examnav-->
-    <div th:replace="commons/bar::#examnav(activeUri='/exam/toHome')"></div>
-
-    <div class="jumbotron">
-        <h1><p class="text success" th:text="${session.loger.getStudentName()}"></p></h1>
-        <h2><p class="lead">欢迎你的到来，祝您考试愉快</p></h2>
-    </div>
-
-    <div class="row marketing">
-        <div class="col-lg-6">
-            <h4>考试宣言一</h4>
-            <p>认认真真考试，堂堂正正做人</p>
-
-            <h4>考试宣言二</h4>
-            <p>会考号角声声急，是谁又催千里马;夺魁战鼓阵阵高，看我更上一层楼</p>
-
-            <h4>考试宣言三</h4>
-            <p>拼搏，以有限时间挑战内在的潜力；奋斗，用不懈努力铸就无悔的青春</p>
+<body class="sc-body">
+<div class="sc-backdrop" aria-hidden="true"></div>
+<div class="stu-shell">
+    <header class="stu-topbar">
+        <div class="stu-brand">在线考试系统 · 学生工作台</div>
+        <nav class="stu-nav">
+            <a class="stu-btn is-active" th:href="@{/exam/toHome}">首页</a>
+            <a class="stu-btn" th:href="@{/exam/toExam}">考试</a>
+            <a class="stu-btn" th:href="@{/exam/toHist/{id}(id=${session.loger.studentId})}">记录</a>
+            <a class="stu-btn" th:href="@{/analytics/student/profile}">学情</a>
+        </nav>
+        <div class="stu-actions">
+            <a class="stu-btn" th:href="@{/student/profile}">个人信息</a>
+            <a class="stu-btn" th:href="@{/logout}">退出登录</a>
         </div>
+    </header>
 
-        <div class="col-lg-6">
-            <h4>系统优点一</h4>
-            <p>已存在java、python、c等多类试题、试卷</p>
+    <main class="stu-layout">
+        <section class="stu-stack">
+            <article class="stu-card welcome-card">
+                <div>
+                    <h1>欢迎回来，<span th:text="${session.loger.studentName}">李泽森</span> 同学</h1>
+                    <p class="welcome-tip" th:if="${hasTodayExam}">⚠️ 您今天有 <span th:text="${todayExamCount}">1</span> 场重要考试，请做好准备</p>
+                    <p class="welcome-tip" th:unless="${hasTodayExam}">今天没有挑战，先休息下</p>
+                </div>
+                <div class="flow-mini" aria-label="考试流程">
+                    <span class="flow-node"><i class="fa-solid fa-clipboard-check"></i>核对信息</span>
+                    <span class="flow-arrow"><i class="fa-solid fa-chevron-right"></i></span>
+                    <span class="flow-node"><i class="fa-solid fa-pen-to-square"></i>开始作答</span>
+                    <span class="flow-arrow"><i class="fa-solid fa-chevron-right"></i></span>
+                    <span class="flow-node"><i class="fa-solid fa-paper-plane"></i>确认交卷</span>
+                </div>
+            </article>
 
-            <h4>系统优点二</h4>
-            <p>方便快捷查询分类、可以自行添加试题、添加试卷</p>
+            <article class="stu-card task-card">
+                <div class="task-top">
+                    <div>
+                        <h2 class="task-title" th:text="${upcomingExam != null and upcomingExam.paper != null ? upcomingExam.paper.paperName : '暂无待进行考试'}">Java 程序设计阶段测验</h2>
+                        <p class="task-time" th:if="${upcomingExam != null}">
+                            考试时间：
+                            <span th:text="${#dates.format(upcomingExam.examBegin, 'yyyy-MM-dd HH:mm')}">2026-04-20 19:00</span>
+                            -
+                            <span th:text="${#dates.format(upcomingExam.examEnd, 'HH:mm')}">21:00</span>
+                        </p>
+                        <p class="task-time" th:unless="${upcomingExam != null}">今日暂无可安排考试，请关注教师后续发布。</p>
+                    </div>
+                    <div class="countdown-box">
+                        <small>距离截止</small>
+                        <div class="countdown-text" id="countdownText" th:attr="data-end=${upcomingExam != null ? #dates.format(upcomingExam.examEnd, 'yyyy-MM-dd HH:mm:ss') : ''}">--:--:--</div>
+                    </div>
+                </div>
+                <div class="task-bottom">
+                    <span class="task-status" th:if="${upcomingExam != null and canEnterNow}">当前可直接进入考试，提交后不可再修改答案。</span>
+                    <span class="task-status" th:if="${upcomingExam != null and !canEnterNow}">当前考试未到入场时间或已结束，可先查看考试列表确认状态。</span>
+                    <span class="task-status" th:unless="${upcomingExam != null}">可先查看历史记录或阅读考场规范，等待新考试开放。</span>
+                    <a class="stu-btn stu-btn--primary" th:if="${upcomingExam != null and canEnterNow}" th:href="@{/exam/toDoExam/{paperId}(paperId=${upcomingExam.paperId}, examId=${upcomingExam.examId})}">进入考试</a>
+                    <a class="stu-btn stu-btn--primary" th:if="${upcomingExam == null or !canEnterNow}" th:href="@{/exam/toExam}">进入考试列表</a>
+                </div>
+            </article>
 
-            <h4>系统优点三</h4>
-            <p>多角色，自动阅卷，考试记录存档</p>
-        </div>
-    </div>
-    <footer class="footer">
-        <p>&copy;2020年1月23日 by 舒照</p>
-    </footer>
-    <!--footer-->
-    <div th:replace="commons/bar::footer"></div>
-</div> <!-- /container -->
-<!-- IE10 viewport hack for Surface/desktop Windows 8 bug -->
-<script src="../../assets/js/ie10-viewport-bug-workaround.js"></script>
+            <article class="stu-card">
+                <h3 class="side-title">学习概览</h3>
+                <div class="overview-grid">
+                    <div class="overview-item">
+                        <h4>今日考试数</h4>
+                        <strong th:text="${todayExamCount}">0</strong>
+                        <p th:text="${hasTodayExam ? '建议优先完成今天的重点考试。' : '今天无考试，可安排复习与回顾。'}">提示</p>
+                    </div>
+                    <div class="overview-item">
+                        <h4>当前状态</h4>
+                        <strong th:text="${canEnterNow ? '可进场' : '待开放'}">待开放</strong>
+                        <p th:text="${canEnterNow ? '当前处于考试开放窗口。' : '请按考试时间进入考场。'}">状态</p>
+                    </div>
+                    <div class="overview-item">
+                        <h4>推荐动作</h4>
+                        <strong>2</strong>
+                        <p>先阅读考前建议，再进入考试列表确认场次。</p>
+                    </div>
+                </div>
+            </article>
+
+            <article class="stu-card">
+                <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+                    <h3 class="side-title" style="margin:0;">近期记录速览</h3>
+                    <a class="stu-btn" th:href="@{/exam/toHist/{id}(id=${session.loger.studentId})}">查看全部记录</a>
+                </div>
+                <table class="record-table">
+                    <thead>
+                    <tr><th>项目</th><th>状态</th><th>说明</th></tr>
+                    </thead>
+                    <tbody>
+                    <tr>
+                        <td>最近考试</td>
+                        <td><span class="mini-badge" th:text="${upcomingExam != null ? '已安排' : '待发布'}">已安排</span></td>
+                        <td th:text="${upcomingExam != null and upcomingExam.paper != null ? upcomingExam.paper.paperName : '暂无新考试'}">Java综合测试</td>
+                    </tr>
+                    <tr>
+                        <td>成绩追踪</td>
+                        <td><span class="mini-badge">已开启</span></td>
+                        <td>可在记录页查看历史分数与正确率变化。</td>
+                    </tr>
+                    <tr>
+                        <td>答题规范</td>
+                        <td><span class="mini-badge">生效中</span></td>
+                        <td>交卷前系统会提示空题，提交后不可修改。</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </article>
+        </section>
+
+        <aside class="stu-stack">
+            <article class="stu-card">
+                <h3 class="side-title">高频工具箱</h3>
+                <div class="tool-grid">
+                    <a class="tool-item" th:href="@{/exam/toHist/{id}(id=${session.loger.studentId})}"><i class="fa-solid fa-rotate-left"></i><span>错题回顾</span></a>
+                    <a class="tool-item" th:href="@{/exam/toHist/{id}(id=${session.loger.studentId})}"><i class="fa-solid fa-chart-line"></i><span>成绩分析</span></a>
+                    <a class="tool-item" th:href="@{/exam/toExam}"><i class="fa-solid fa-shield-halved"></i><span>考场纪律</span></a>
+                    <a class="tool-item" th:href="@{/zhao}"><i class="fa-solid fa-circle-question"></i><span>操作指南</span></a>
+                </div>
+            </article>
+
+            <article class="stu-card">
+                <h3 class="side-title">今日计划</h3>
+                <ul class="plan-list">
+                    <li><span>确认考试安排</span><span class="right" th:text="${hasTodayExam ? '进行中' : '无'}">进行中</span></li>
+                    <li><span>进入考试列表</span><a class="right" th:href="@{/exam/toExam}">立即查看</a></li>
+                    <li><span>复盘历史记录</span><a class="right" th:href="@{/exam/toHist/{id}(id=${session.loger.studentId})}">去复盘</a></li>
+                </ul>
+            </article>
+
+            <article class="stu-card">
+                <h3 class="side-title">考前建议</h3>
+                <ul class="tips-list">
+                    <li>进入考试前先确认网络稳定，避免提交过程出现中断。</li>
+                    <li>先做确定题，再回看不确定题，提高整体得分效率。</li>
+                    <li>提交前检查是否有未作答题目，交卷后答案不可修改。</li>
+                </ul>
+            </article>
+        </aside>
+    </main>
+</div>
+
+<script>
+    (function () {
+        function two(n) { return n < 10 ? "0" + n : String(n); }
+        function updateCountdown() {
+            var el = document.getElementById("countdownText");
+            if (!el) return;
+            var end = el.getAttribute("data-end");
+            if (!end) {
+                el.textContent = "--:--:--";
+                return;
+            }
+            var endTs = new Date(end.replace(/-/g, "/")).getTime();
+            var nowTs = Date.now();
+            var left = endTs - nowTs;
+            if (isNaN(endTs) || left <= 0) {
+                el.textContent = "00:00:00";
+                return;
+            }
+            var h = Math.floor(left / 3600000);
+            var m = Math.floor((left % 3600000) / 60000);
+            var s = Math.floor((left % 60000) / 1000);
+            el.textContent = two(h) + ":" + two(m) + ":" + two(s);
+        }
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+    })();
+</script>
 </body>
 </html>

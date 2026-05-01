@@ -1,37 +1,326 @@
 <!DOCTYPE html>
-<html lang="en"	xmlns:th="http://www.thymeleaf.org">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="utf-8">
+    <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!-- 上述3个meta标签*必须*放在最前面，任何其他内容都*必须*跟随其后！ -->
-    <meta name="description" content="">
-    <meta name="author" content="">
-    <link rel="icon" href="../../favicon.ico">
-    <title>在线考试系统待考试卷</title>
-    <!-- Bootstrap core CSS -->
-    <link href="#" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.min.css}" rel="stylesheet">
-</head>
-<body>
-<div class="container">
+    <title>在线考试系统 - 待考试卷</title>
+    <link rel="icon" th:href="@{/favicon.ico}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.min.css}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/webjars/portal/1.0.0/portal.css}">
+    <style>
+        .exam-shell {
+            width: min(96vw, 1460px);
+            margin: 0 auto;
+            padding: 16px 14px 20px;
+            min-height: calc(100vh - 12px);
+            display: flex;
+            flex-direction: column;
+        }
 
-    <!--examnav-->
+        .exam-intro {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .exam-intro__main,
+        .exam-intro__tips {
+            border: 1px solid var(--portal-line);
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: var(--portal-shadow);
+        }
+
+        .exam-intro__main {
+            padding: 22px 24px;
+        }
+
+        .exam-intro__main h1 {
+            margin: 0;
+            font-family: "Manrope", sans-serif;
+            font-size: 34px;
+            font-weight: 800;
+            line-height: 1.12;
+        }
+
+        .exam-intro__main p {
+            margin: 12px 0 0;
+            color: var(--portal-subtle);
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        .exam-intro__tips {
+            padding: 18px 20px;
+            background: linear-gradient(155deg, #183074 0%, #2148c8 58%, #1698e8 100%);
+            color: #eff6ff;
+        }
+
+        .exam-intro__tips h4 {
+            margin: 0;
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .exam-intro__tips ul {
+            margin: 12px 0 0;
+            padding: 0;
+            list-style: none;
+            display: grid;
+            gap: 8px;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+
+        .exam-intro__tips li {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .exam-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+
+        .exam-card {
+            border: 1px solid var(--portal-line);
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: var(--portal-shadow);
+            padding: 18px 16px;
+            display: flex;
+            flex-direction: column;
+            min-height: 236px;
+            transition: transform 0.18s ease, box-shadow 0.18s ease;
+        }
+
+        .exam-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 18px 32px rgba(15, 23, 42, 0.12);
+        }
+
+        .exam-card__title {
+            margin: 0;
+            font-family: "Manrope", sans-serif;
+            font-size: 21px;
+            font-weight: 800;
+            line-height: 1.22;
+            color: #0f172a;
+        }
+
+        .exam-card__meta {
+            margin-top: 14px;
+            display: grid;
+            gap: 8px;
+            color: #41556c;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .exam-card__meta div {
+            display: flex;
+            gap: 8px;
+            align-items: flex-start;
+        }
+
+        .exam-card__meta i {
+            margin-top: 2px;
+            color: #2563eb;
+        }
+
+        .exam-card__action {
+            margin-top: auto;
+            padding-top: 14px;
+        }
+
+        .exam-card__btn {
+            min-height: 40px;
+            border-radius: 12px;
+            border: 1px solid transparent;
+            background: linear-gradient(135deg, var(--portal-blue), var(--portal-blue-deep));
+            color: #fff;
+            font-size: 14px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            text-decoration: none;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .exam-card__btn:hover {
+            color: #fff;
+            text-decoration: none;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px rgba(36, 86, 211, 0.25);
+        }
+
+        .exam-card__btn--submitted {
+            background: linear-gradient(135deg, #64748b, #475569);
+            cursor: default;
+        }
+
+        .exam-card__btn--submitted:hover {
+            transform: none;
+            box-shadow: none;
+        }
+
+        .exam-helper-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 12px;
+        }
+
+        .exam-helper-card {
+            border: 1px solid var(--portal-line);
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: var(--portal-shadow);
+            padding: 16px 18px;
+        }
+
+        .exam-helper-card h3 {
+            margin: 0 0 10px;
+            font-size: 18px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .exam-helper-card p {
+            margin: 0;
+            font-size: 14px;
+            line-height: 1.7;
+            color: #475569;
+        }
+
+        .exam-helper-list {
+            margin: 0;
+            padding-left: 16px;
+            color: #334155;
+            font-size: 14px;
+            line-height: 1.8;
+        }
+
+        .exam-empty {
+            grid-column: 1 / -1;
+            border: 1px dashed #bfd3ea;
+            border-radius: 14px;
+            background: #f8fbff;
+            padding: 22px;
+            text-align: center;
+            color: #4b5f79;
+        }
+
+        @media (max-width: 1220px) {
+            .exam-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+
+        @media (max-width: 980px) {
+            .exam-intro {
+                grid-template-columns: 1fr;
+            }
+
+            .exam-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .exam-helper-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .exam-shell {
+                width: 100%;
+                padding: 10px 8px 16px;
+            }
+
+            .exam-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .exam-intro__main h1 {
+                font-size: 28px;
+            }
+        }
+    </style>
+</head>
+<body class="portal-body">
+<div class="exam-shell">
     <div th:replace="commons/bar::#examnav(activeUri='/exam/toExam')"></div>
 
-    <div class="row">
-        <div class="col-xs-6 col-lg-4" th:each="exa:${Exams}">
-            <h2 th:text="${exa.paper.paperName}"></h2>
-            <p th:text="'开始时间：'+${#dates.format(exa.examBegin, 'yyyy-MM-dd HH:mm')}"></p>
-            <p th:text="'结束时间：'+${#dates.format(exa.examEnd, 'yyyy-MM-dd HH:mm')}"></p>
-            <p><a class="btn btn-default" href="#" th:href="@{/exam/toDoExam/}+${exa.paperId}+'?examId='+${exa.examId}" role="button">开始考试 »</a></p>
-        </div><!--/.col-xs-6.col-lg-4-->
+    <section class="exam-intro portal-rise">
+        <div class="exam-intro__main">
+            <h1>待考试卷</h1>
+            <p>请在规定时间内进入考试。开始后按题目要求作答，提交后系统会自动记录成绩与正确率。</p>
+        </div>
+        <div class="exam-intro__tips">
+            <h4>开考前提醒</h4>
+            <ul>
+                <li><i class="fa-solid fa-check"></i><span>确认网络稳定与账号状态正常。</span></li>
+                <li><i class="fa-solid fa-check"></i><span>注意开始与结束时间，超时无法继续作答。</span></li>
+                <li><i class="fa-solid fa-check"></i><span>提交后立即判分，记录页可查看历史结果。</span></li>
+            </ul>
+        </div>
+    </section>
 
-    </div>
+    <section class="exam-grid">
+        <article class="exam-card portal-rise" th:each="exa:${Exams}">
+            <h2 class="exam-card__title" th:text="${exa.paper.paperName}">试卷名称</h2>
+            <div class="exam-card__meta">
+                <div>
+                    <i class="fa-regular fa-clock"></i>
+                    <span th:text="'开始：' + ${#dates.format(exa.examBegin, 'yyyy-MM-dd HH:mm')}">开始时间</span>
+                </div>
+                <div>
+                    <i class="fa-solid fa-hourglass-end"></i>
+                    <span th:text="'结束：' + ${#dates.format(exa.examEnd, 'yyyy-MM-dd HH:mm')}">结束时间</span>
+                </div>
+            </div>
+            <div class="exam-card__action">
+                <a class="exam-card__btn exam-card__btn--submitted" th:if="${submittedExamIds != null and #sets.contains(submittedExamIds, exa.examId)}" th:href="@{/exam/toHist/} + ${session.loger.studentId}">
+                    <i class="fa-solid fa-check"></i><span>已提交</span>
+                </a>
+                <a class="exam-card__btn" th:unless="${submittedExamIds != null and #sets.contains(submittedExamIds, exa.examId)}" th:href="@{/exam/toDoExam/} + ${exa.paperId} + '?examId=' + ${exa.examId}">
+                    <i class="fa-solid fa-pen"></i><span>开始考试</span>
+                </a>
+            </div>
+        </article>
+        <article class="exam-empty portal-rise" th:if="${#lists.isEmpty(Exams)}">
+            当前没有可参加的考试。你可以先查看考试记录或等待老师发布新考试。
+        </article>
+    </section>
 
-    <!--footer-->
-    <div th:replace="commons/bar::footer"></div>
-</div> <!-- /container -->
-<!-- IE10 viewport hack for Surface/desktop Windows 8 bug -->
-<script src="../../assets/js/ie10-viewport-bug-workaround.js"></script>
+    <section class="exam-helper-grid">
+        <article class="exam-helper-card portal-rise">
+            <h3>考试入口说明</h3>
+            <p>考试开放窗口内可进入考场，进入后开始独立倒计时。提交后自动判分并记录成绩，无法再次修改答卷。</p>
+        </article>
+        <article class="exam-helper-card portal-rise">
+            <h3>快速提醒</h3>
+            <ul class="exam-helper-list">
+                <li>答题前先确认网络和设备电量。</li>
+                <li>交卷前检查是否有未作答题目。</li>
+                <li>交卷后可到“记录”页面查看详情。</li>
+            </ul>
+        </article>
+    </section>
+
+    <div class="portal-foot">© 2026 在线考试系统</div>
+</div>
+
+<script th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
+<script th:src="@{/webjars/bootstrap/4.0.0/js/bootstrap.bundle.min.js}"></script>
 </body>
 </html>

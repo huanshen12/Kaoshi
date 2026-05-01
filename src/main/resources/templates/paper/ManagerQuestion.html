@@ -7,7 +7,111 @@
     <link rel="stylesheet" href="assets/css/bootstrap.min.css" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i">
     <link rel="stylesheet" href="assets/css/ready.css" th:href="@{/assets/css/ready.css}">
+    <link rel="stylesheet" href="assets/css/admin-portal.css" th:href="@{/assets/css/admin-portal.css}">
     <link rel="stylesheet" href="assets/css/demo.css" th:href="@{/assets/css/demo.css}">
+    <style>
+        .paper-preview {
+            display: grid;
+            gap: 14px;
+        }
+        .paper-question {
+            border: 1px solid #dbe4f0;
+            border-radius: 12px;
+            background: #fff;
+            padding: 18px 20px;
+            box-shadow: 0 10px 28px rgba(15, 23, 42, 0.06);
+        }
+        .paper-question-head {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 12px;
+            color: #64748b;
+            font-size: 13px;
+        }
+        .paper-index {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: #2563eb;
+            color: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+        }
+        .paper-type {
+            border-radius: 999px;
+            padding: 5px 10px;
+            background: #e0f2fe;
+            color: #075985;
+            font-weight: 700;
+        }
+        .paper-course {
+            border-radius: 999px;
+            padding: 5px 10px;
+            background: #f1f5f9;
+            color: #334155;
+        }
+        .paper-title {
+            margin: 0 0 14px;
+            color: #0f172a;
+            font-size: 16px;
+            line-height: 1.7;
+            font-weight: 700;
+        }
+        .paper-options {
+            display: grid;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .paper-option {
+            min-height: 40px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #f8fafc;
+            padding: 10px 12px;
+            color: #334155;
+            line-height: 1.5;
+        }
+        .paper-option-key {
+            min-width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #dbeafe;
+            color: #1d4ed8;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 12px;
+        }
+        .paper-answer {
+            border-left: 4px solid #22c55e;
+            background: #f0fdf4;
+            color: #166534;
+            padding: 10px 12px;
+            border-radius: 8px;
+            line-height: 1.6;
+        }
+        .paper-sub-question {
+            margin-top: 10px;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            background: #fbfdff;
+            padding: 12px;
+        }
+        .paper-sub-title {
+            color: #1e293b;
+            font-weight: 700;
+            margin-bottom: 10px;
+            line-height: 1.6;
+        }
+    </style>
 </head>
 <body>
 <div class="wrapper">
@@ -21,37 +125,37 @@
     <div class="main-panel">
         <div class="content">
             <div class="container-fluid">
-                <h4 class="page-title" th:text="${paperName}+'试卷——试题管理页面'"></h4>
+                <h4 class="page-title" th:text="|${paperName}试卷——试题页面（${permissionLabel}）|"></h4>
                 <div class="row">
                     <div class="col-md-12">
                         <div class="card">
                             <div class="card-body">
                         <div class="row">
-                            <div class="col-md-2"><h2><a class="btn btn-primary" href="#" th:href="@{/paper/toAddQuestion/}+${papid}">人工组题</a></h2> </div>
-                            <div class="col-md-2"><h2><a class="btn btn-primary" href="#" th:href="@{/paper/toRandomQuestion/}+${papid}">随机组题</a></h2> </div>
+                            <div class="col-md-2" th:if="${canEdit}"><h2><a class="btn btn-primary" href="#" th:href="@{/paper/toAddQuestion/}+${papid}">人工组题</a></h2> </div>
+                            <div class="col-md-2" th:if="${canEdit}"><h2><a class="btn btn-primary" href="#" th:href="@{/paper/toRandomQuestion/}+${papid}">随机组题</a></h2> </div>
                             <div class="col-md-2"><h2><a class="btn btn-info" href="#" th:href="@{/paper/getAllPaper}">返回</a></h2> </div>
                         </div>
                             </div>
                         </div>
 
-                        <div class="card">
+                        <div class="card" th:if="${canEdit}">
                             <div class="card-body">
+                                <form th:action="@{/paper/deleteAllQues/}+${papid}" method="post">
                                 <table class="table table-head-bg-success">
                                     <thead>
                                     <tr>
-                                        <th scope="col">批量删除</th>
+                                        <th scope="col" th:if="${canEdit}">批量删除</th>
                                         <th scope="col">#</th>
                                         <th scope="col">题型</th>
                                         <th scope="col">试题知识</th>
                                         <th scope="col">题目</th>
                                         <th scope="col">正确选项</th>
-                                        <th scope="col">操作</th>
+                                        <th scope="col" th:if="${canEdit}">操作</th>
                                     </tr>
                                     </thead>
                                     <tbody>
-                                    <form th:action="@{/paper/deleteAllQues/}+${papid}" method="post">
                                     <tr th:each="quepap,quepapStat:${questionPapers}">
-                                        <td>
+                                        <td th:if="${canEdit}">
                                             <label class="form-check-label">
                                                 <input class="form-check-input" type="checkbox" th:name="ques" th:value="${quepap.id}">
                                                 <span class="form-check-sign">-</span>
@@ -61,18 +165,70 @@
                                         <td th:if="${quepap.getQuestion().questionType}=='x'" th:text="单择题"></td>
                                         <td th:if="${quepap.getQuestion().questionType}=='y'" th:text="多选题"></td>
                                         <td th:if="${quepap.getQuestion().questionType}=='z'" th:text="判断题"></td>
+                                        <td th:if="${quepap.getQuestion().questionType}=='s'" th:text="主观题"></td>
+                                        <td th:if="${quepap.getQuestion().questionType}=='c'" th:text="组合题"></td>
                                         <td th:text="${quepap.getQuestion().questionCourse}"></td>
                                         <td th:text="${quepap.getQuestion().questionName}"></td>
                                         <td th:text="${quepap.getQuestion().questionOpright}"></td>
-                                        <td>
+                                        <td th:if="${canEdit}">
                                             <a class="btn btn-sm btn-warning" th:href="'/paper/detachQuestion?paperId='+${papid}+'&qpId='+${quepap.id}">移除</a>
                                         </td>
                                     </tr>
-                                                <button class="btn btn-danger" th:text="一键删除"></button>
-                                    </form>
                                     </tbody>
                                 </table>
+                                    <button class="btn btn-danger" type="submit" th:if="${canEdit}" th:text="一键删除"></button>
+                                </form>
                             </div>
+                        </div>
+
+                        <div class="paper-preview" th:if="${!canEdit}">
+                            <article class="paper-question" th:each="quepap,quepapStat:${questionPapers}">
+                                <div class="paper-question-head">
+                                    <span class="paper-index" th:text="${quepapStat.count}">1</span>
+                                    <span class="paper-type" th:switch="${quepap.question.questionType}">
+                                        <span th:case="'x'">单选题</span>
+                                        <span th:case="'y'">多选题</span>
+                                        <span th:case="'z'">判断题</span>
+                                        <span th:case="'s'">主观题</span>
+                                        <span th:case="'c'">组合题</span>
+                                        <span th:case="*">其他</span>
+                                    </span>
+                                    <span class="paper-course" th:text="${quepap.question.questionCourse}">科目</span>
+                                </div>
+                                <p class="paper-title" th:text="${quepap.question.questionName}">题干</p>
+
+                                <div class="paper-options" th:if="${quepap.question.questionType=='x' or quepap.question.questionType=='y'}">
+                                    <div class="paper-option" th:if="${!#strings.isEmpty(quepap.question.questionOpa)}">
+                                        <span class="paper-option-key">A</span><span th:text="${quepap.question.questionOpa}"></span>
+                                    </div>
+                                    <div class="paper-option" th:if="${!#strings.isEmpty(quepap.question.questionOpb)}">
+                                        <span class="paper-option-key">B</span><span th:text="${quepap.question.questionOpb}"></span>
+                                    </div>
+                                    <div class="paper-option" th:if="${!#strings.isEmpty(quepap.question.questionOpc)}">
+                                        <span class="paper-option-key">C</span><span th:text="${quepap.question.questionOpc}"></span>
+                                    </div>
+                                    <div class="paper-option" th:if="${!#strings.isEmpty(quepap.question.questionOpd)}">
+                                        <span class="paper-option-key">D</span><span th:text="${quepap.question.questionOpd}"></span>
+                                    </div>
+                                </div>
+
+                                <div class="paper-options" th:if="${quepap.question.questionType=='z'}">
+                                    <div class="paper-option">
+                                        <span class="paper-option-key">T</span><span th:text="${#strings.isEmpty(quepap.question.questionOpa) ? '正确' : quepap.question.questionOpa}"></span>
+                                    </div>
+                                    <div class="paper-option">
+                                        <span class="paper-option-key">F</span><span th:text="${#strings.isEmpty(quepap.question.questionOpb) ? '错误' : quepap.question.questionOpb}"></span>
+                                    </div>
+                                </div>
+
+                                <div th:if="${quepap.question.questionType=='c'}"
+                                     th:utext="${T(com.zhao.quiz.util.SubQuestionRenderer).renderPreview(quepap.question.questionSubJson)}"></div>
+
+                                <div class="paper-answer" th:if="${quepap.question.questionType!='c'}">
+                                    <strong>参考答案：</strong>
+                                    <span th:text="${#strings.isEmpty(quepap.question.questionOpright) ? '暂无' : quepap.question.questionOpright}"></span>
+                                </div>
+                            </article>
                         </div>
                     </div>
                 </div>
@@ -83,7 +239,7 @@
         <div th:replace="commons/bar::footer"></div>
 </div>
 </div>
-//删除表单
+<!-- 删除表单 -->
 <form id="deleteClasseForm" method="post">
     <input type="hidden" name="_method" value="delete">
 </form>
@@ -110,3 +266,5 @@
 </script>
 </body>
 </html>
+
+

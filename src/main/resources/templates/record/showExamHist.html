@@ -1,62 +1,182 @@
 <!DOCTYPE html>
-<html lang="en"	xmlns:th="http://www.thymeleaf.org">
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
 <head>
-    <meta charset="utf-8">
+    <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <!-- 上述3个meta标签*必须*放在最前面，任何其他内容都*必须*跟随其后！ -->
-    <meta name="description" content="">
-    <meta name="author" content="">
-    <link rel="icon" href="../../favicon.ico">
-    <title>在线考试系统试卷记录详情</title>
-    <!-- Bootstrap core CSS -->
-    <link href="#" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.min.css}" rel="stylesheet">
-</head>
-<body>
-<div class="container">
+    <title>在线考试系统 - 作答详情</title>
+    <link rel="icon" th:href="@{/favicon.ico}">
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.min.css}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/webjars/portal/1.0.0/portal.css}">
+    <style>
+        .detail-shell {
+            width: min(96vw, 1460px);
+            margin: 0 auto;
+            padding: 16px 14px 20px;
+            min-height: calc(100vh - 12px);
+            display: flex;
+            flex-direction: column;
+        }
 
-    <!--examnav-->
+        .detail-head {
+            border: 1px solid var(--portal-line);
+            border-radius: 16px;
+            background: #fff;
+            box-shadow: var(--portal-shadow);
+            padding: 20px 22px;
+            margin-bottom: 14px;
+        }
+
+        .detail-head h1 {
+            margin: 0;
+            font-family: "Manrope", sans-serif;
+            font-size: 30px;
+            font-weight: 800;
+        }
+
+        .detail-head p {
+            margin: 10px 0 0;
+            color: var(--portal-subtle);
+            font-size: 14px;
+        }
+
+        .detail-list {
+            display: grid;
+            gap: 10px;
+        }
+
+        .detail-item {
+            border: 1px solid #dbe4ef;
+            border-radius: 14px;
+            background: #fff;
+            box-shadow: var(--portal-shadow);
+            padding: 16px 18px;
+        }
+
+        .detail-item.is-right {
+            border-left: 4px solid #0f766e;
+        }
+
+        .detail-item.is-wrong {
+            border-left: 4px solid #b42318;
+        }
+
+        .detail-title {
+            margin: 0;
+            color: #0f172a;
+            font-size: 16px;
+            font-weight: 700;
+            line-height: 1.6;
+        }
+
+        .detail-status {
+            margin: 10px 0 0;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            border-radius: 999px;
+            padding: 5px 10px;
+            font-weight: 700;
+        }
+
+        .detail-status--right {
+            background: #e8f7f2;
+            color: #0f766e;
+        }
+
+        .detail-status--wrong {
+            background: #fdecec;
+            color: #b42318;
+        }
+
+        .detail-status--manual {
+            background: #fff7ed;
+            color: #b45309;
+        }
+
+        .detail-options {
+            margin: 12px 0 0;
+            padding-left: 18px;
+            color: #334155;
+            font-size: 14px;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 560px) {
+            .detail-shell {
+                width: 100%;
+                padding: 10px 8px 16px;
+            }
+
+            .detail-head h1 {
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+<body class="portal-body">
+<div class="detail-shell">
     <div th:replace="commons/bar::#examnav(activeUri='/exam/toHist')"></div>
 
-    <div class="row">
-        <div class="col-md-1"></div>
-            <div>
-                <div class="row form-check" th:each="qb,qbStat:${questionPapers}">
-                    <div class="col-xs-12 col-lg-12">
-                        <!--分三种题型显示以及提交值-->
-                        <u th:if="${qb.question.getQuestionOpright()==ans.get(qbStat.count-1)}">
-                            <label th:if="${qb.question.questionType=='y'}" class="alert-success" th:text="${qbStat.count}+'.('+'多选题'+')'+${qb.question.questionName}+'（ ）'+'————你的答案：'+${ans.get(qbStat.count-1)}+'  ————  正确'"></label><br>
-                            <label th:if="${qb.question.questionType!='y'}" class="alert-success" th:text="${qbStat.count}+'.'+${qb.question.questionName}+'（ ）'+'————你的答案：'+${ans.get(qbStat.count-1)}+'  ————  正确'"></label>
-                        </u>
-                        <u th:if="${qb.question.getQuestionOpright()!=ans.get(qbStat.count-1)}">
-                            <label th:if="${qb.question.questionType=='y'}" class="alert-danger" th:text="${qbStat.count}+'.('+'多选题'+')'+${qb.question.questionName}+'（ ）'+'————你的答案：'+${ans.get(qbStat.count-1)}+'  ————  正确答案：'+${qb.question.getQuestionOpright()}"></label><br>
-                            <label th:if="${qb.question.questionType!='y'}" class="alert-danger" th:text="${qbStat.count}+'.'+${qb.question.questionName}+'（ ）'+'————你的答案：'+${ans.get(qbStat.count-1)}+'  ————  正确答案：'+${qb.question.getQuestionOpright()}"></label>
-                        </u>
-                        <br th:if="${qb.question.questionType!='y'}">
-                        <label class="form-radio-label" th:if="${qb.question.questionType=='x'}">
-                            <span class="form-radio-sign" th:text="'A.'+${qb.question.getQuestionOpa()}"></span><br>
-                            <span class="form-radio-sign" th:text="'B.'+${qb.question.getQuestionOpb()}"></span><br>
-                            <span class="form-radio-sign" th:if="${qb.question.getQuestionOpc()}!=null"  th:text="'C.'+${qb.question.getQuestionOpc()}"></span><br>
-                            <span class="form-radio-sign" th:if="${qb.question.getQuestionOpd()}!=null"  th:text="'D.'+${qb.question.getQuestionOpd()}"></span><br><br>
-                        </label>
-                        <label class="form-radio-label" th:if="${qb.question.questionType=='y'}">
-                            <span class="form-radio-sign" th:text="'A.'+${qb.question.getQuestionOpa()}"></span><br>
-                            <span class="form-radio-sign" th:text="'B.'+${qb.question.getQuestionOpb()}"></span><br>
-                            <span class="form-radio-sign" th:text="'C.'+${qb.question.getQuestionOpc()}"></span><br>
-                            <span class="form-radio-sign" th:text="'D.'+${qb.question.getQuestionOpd()}"></span><br><br>
-                        </label>
-                        <label class="form-radio-label" th:if="${qb.question.questionType=='z'}">
-                            <span class="form-radio-sign" th:text="${qb.question.getQuestionOpa()}"></span><br>
-                            <span class="form-radio-sign" th:text="${qb.question.getQuestionOpb()}"></span><br>
-                        </label>
+    <section class="detail-head portal-rise">
+        <h1>作答详情</h1>
+        <p>每题都会显示你的答案和系统判断结果，错误题目会同时展示正确答案。</p>
+    </section>
+
+    <section class="detail-list">
+        <article class="detail-item portal-rise"
+                 th:classappend="${(qb.question.questionType=='s' or qb.question.questionType=='c') ? '' : (qb.question.getQuestionOpright()==ans.get(qbStat.count-1) ? ' is-right' : ' is-wrong')}"
+                 th:each="qb,qbStat:${questionPapers}">
+            <p class="detail-title" th:if="${qb.question.questionType=='y'}" th:text="${qbStat.count}+'.（多选题）'+${qb.question.questionName}"></p>
+            <p class="detail-title" th:if="${qb.question.questionType=='s'}" th:text="${qbStat.count}+'.（主观题）'+${qb.question.questionName}"></p>
+            <p class="detail-title" th:if="${qb.question.questionType=='c'}" th:text="${qbStat.count}+'.（组合题）'+${qb.question.questionName}"></p>
+            <p class="detail-title" th:if="${qb.question.questionType!='y' and qb.question.questionType!='s' and qb.question.questionType!='c'}" th:text="${qbStat.count}+'. '+${qb.question.questionName}"></p>
+
+            <span class="detail-status detail-status--right" th:if="${qb.question.questionType!='s' and qb.question.questionType!='c' and qb.question.getQuestionOpright()==ans.get(qbStat.count-1)}">
+                <i class="fa-solid fa-circle-check"></i>&nbsp;<span th:text="'你的答案：'+${ans.get(qbStat.count-1)}+'（正确）'"></span>
+            </span>
+            <span class="detail-status detail-status--wrong" th:if="${qb.question.questionType!='s' and qb.question.questionType!='c' and qb.question.getQuestionOpright()!=ans.get(qbStat.count-1)}">
+                <i class="fa-solid fa-circle-xmark"></i>&nbsp;<span th:text="'你的答案：'+${ans.get(qbStat.count-1)}+'，正确答案：'+${qb.question.getQuestionOpright()}"></span>
+            </span>
+            <span class="detail-status detail-status--manual" th:if="${qb.question.questionType=='s' or qb.question.questionType=='c'}">
+                <i class="fa-solid fa-pen"></i>&nbsp;<span th:text="${record != null and record.recordReviewStatus == 'pending' ? '人工批阅中' : '人工批阅题'}">人工批阅题</span>
+            </span>
+
+            <div class="detail-options">
+                <div th:if="${qb.question.questionType=='x'}">
+                    <div th:text="'A. '+${qb.question.getQuestionOpa()}"></div>
+                    <div th:text="'B. '+${qb.question.getQuestionOpb()}"></div>
+                    <div th:if="${qb.question.getQuestionOpc()}!=null" th:text="'C. '+${qb.question.getQuestionOpc()}"></div>
+                    <div th:if="${qb.question.getQuestionOpd()}!=null" th:text="'D. '+${qb.question.getQuestionOpd()}"></div>
+                </div>
+                <div th:if="${qb.question.questionType=='y'}">
+                    <div th:text="'A. '+${qb.question.getQuestionOpa()}"></div>
+                    <div th:text="'B. '+${qb.question.getQuestionOpb()}"></div>
+                    <div th:text="'C. '+${qb.question.getQuestionOpc()}"></div>
+                    <div th:text="'D. '+${qb.question.getQuestionOpd()}"></div>
+                </div>
+                <div th:if="${qb.question.questionType=='z'}">
+                    <div th:text="${qb.question.getQuestionOpa()}"></div>
+                    <div th:text="${qb.question.getQuestionOpb()}"></div>
+                </div>
+                <div th:if="${qb.question.questionType=='s' or qb.question.questionType=='c'}">
+                    <div style="background:#f8fafc; padding:12px; border-radius:8px; margin-top:8px;">
+                        <div style="color:#64748b; font-size:13px; margin-bottom:4px;">你的答案：</div>
+                        <div th:text="${ans.get(qbStat.count-1)}" style="white-space:pre-wrap;"></div>
+                        <div th:if="${qb.question.questionType=='s'}" style="color:#64748b; font-size:13px; margin:12px 0 4px;">参考答案：</div>
+                        <div th:if="${qb.question.questionType=='s'}" th:text="${qb.question.getQuestionOpright()}" style="white-space:pre-wrap; color:#10b981;"></div>
                     </div>
                 </div>
             </div>
-    </div>
+        </article>
+    </section>
 
+    <div class="portal-foot">© 2026 在线考试系统</div>
+</div>
 
-    <!--footer-->
-    <div th:replace="commons/bar::footer"></div>
-</div> <!-- /container -->
+<script th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
+<script th:src="@{/webjars/bootstrap/4.0.0/js/bootstrap.bundle.min.js}"></script>
 </body>
 </html>

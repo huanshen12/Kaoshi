@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>在线考试系统 - 个人信息</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+    <link rel="stylesheet" href="https://cdn.bootcdn.net/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-1: #f0f6ff;
+            --bg-2: #f5f3ff;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --line: #e2e8f0;
+            --primary: #3b82f6;
+            --primary-deep: #1d4ed8;
+            --shadow: 0 12px 28px rgba(30, 64, 175, 0.10);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: "Inter", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+            color: var(--text);
+            background: linear-gradient(135deg, var(--bg-1), var(--bg-2));
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .page {
+            width: min(96vw, 900px);
+            margin: 0 auto;
+            padding: 22px 8px 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 14px;
+            flex-wrap: wrap;
+            padding: 14px 16px;
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.8);
+            background: rgba(255, 255, 255, 0.68);
+            backdrop-filter: blur(10px);
+            box-shadow: var(--shadow);
+        }
+
+        .brand strong {
+            display: block;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: .2px;
+        }
+
+        .brand small {
+            display: block;
+            margin-top: 4px;
+            color: var(--muted);
+            font-size: 13px;
+        }
+
+        .nav,
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            min-height: 38px;
+            border-radius: 12px;
+            border: 1px solid #dbe5f3;
+            background: #fff;
+            color: #1e3a8a;
+            text-decoration: none;
+            padding: 0 14px;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            font-size: 14px;
+            font-weight: 600;
+            transition: .18s ease;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            text-decoration: none;
+            color: #1d4ed8;
+            transform: translateY(-1px);
+            box-shadow: 0 10px 20px rgba(37, 99, 235, 0.16);
+        }
+
+        .btn.active,
+        .btn.primary {
+            color: #fff;
+            border-color: transparent;
+            background: linear-gradient(135deg, var(--primary), var(--primary-deep));
+            box-shadow: 0 8px 18px rgba(37, 99, 235, 0.34);
+        }
+
+        .btn.secondary {
+            background: #f1f5f9;
+            border-color: #e2e8f0;
+            color: #475569;
+        }
+
+        .chip {
+            min-height: 36px;
+            border-radius: 999px;
+            border: 1px solid #dbe5f3;
+            background: #eff6ff;
+            color: #1d4ed8;
+            padding: 0 12px;
+            font-size: 13px;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+
+        .card {
+            border-radius: 18px;
+            background: var(--card);
+            border: 1px solid var(--line);
+            box-shadow: var(--shadow);
+        }
+
+        .profile-card {
+            padding: 28px;
+        }
+
+        .profile-top {
+            display: flex;
+            gap: 20px;
+            align-items: center;
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 20px;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 800;
+            flex-shrink: 0;
+        }
+
+        .profile-top-info h2 {
+            margin: 0;
+            font-size: 24px;
+            font-weight: 800;
+            color: #0f172a;
+        }
+
+        .profile-top-info p {
+            margin: 6px 0 0;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .profile-top-info .account-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 8px;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .profile-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .info-item {
+            border-radius: 14px;
+            border: 1px solid #e7edf7;
+            background: #f8fbff;
+            padding: 16px;
+        }
+
+        .info-item label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin: 0 0 8px;
+            font-size: 13px;
+            color: #64748b;
+            font-weight: 600;
+        }
+
+        .info-item label i {
+            width: 28px;
+            height: 28px;
+            border-radius: 8px;
+            background: #dbeafe;
+            color: #2563eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+
+        .info-item .value {
+            font-size: 16px;
+            font-weight: 700;
+            color: #0f172a;
+            word-break: break-all;
+        }
+
+        .info-item input,
+        .info-item select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            color: #0f172a;
+            background: #fff;
+            transition: border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .info-item input:focus,
+        .info-item select:focus {
+            outline: none;
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        .profile-actions {
+            margin-top: 24px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tips-card {
+            padding: 18px 24px;
+        }
+
+        .tips-card h3 {
+            margin: 0;
+            font-size: 16px;
+            font-weight: 700;
+            color: #1f2937;
+        }
+
+        .tips-card ul {
+            margin: 10px 0 0;
+            padding-left: 18px;
+            color: #475569;
+            line-height: 1.8;
+            font-size: 14px;
+        }
+
+        .foot {
+            margin-top: auto;
+            text-align: center;
+            color: #64748b;
+            font-size: 13px;
+            padding-top: 8px;
+        }
+
+        .edit-mode .info-item .value {
+            display: none;
+        }
+
+        .edit-mode .info-item input,
+        .edit-mode .info-item select {
+            display: block;
+        }
+
+        .view-mode .info-item input,
+        .view-mode .info-item select {
+            display: none;
+        }
+
+        .view-mode .info-item .value {
+            display: block;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .toast {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 600;
+            z-index: 9999;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            animation: slideDown 0.3s ease;
+        }
+
+        .toast.success {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: #fff;
+        }
+
+        .toast.error {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: #fff;
+        }
+
+        .toast.show {
+            display: flex;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateX(-50%) translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(-50%) translateY(0);
+            }
+        }
+
+        @media (max-width: 760px) {
+            .page {
+                width: min(97vw, 900px);
+                padding: 12px 0 20px;
+            }
+
+            .profile-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .profile-top {
+                flex-direction: column;
+                text-align: center;
+            }
+
+            .profile-top-info .account-badge {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+<div id="toast" class="toast"><i class="fa-solid fa-check-circle"></i><span id="toastMsg"></span></div>
+<div class="page">
+    <header class="topbar">
+        <div class="brand">
+            <strong>在线考试系统 - 学生工作台</strong>
+            <small>个人信息中心</small>
+        </div>
+
+        <nav class="nav">
+            <a class="btn" th:href="@{/exam/toHome}">首页</a>
+            <a class="btn" th:href="@{/exam/toExam}">考试</a>
+            <a class="btn" th:href="@{/exam/toHist/}+${session.loger.studentId}">记录</a>
+            <a class="btn" th:href="@{/analytics/student/profile}">学情</a>
+            <a class="btn active" th:href="@{/student/profile}">个人信息</a>
+        </nav>
+
+        <div class="actions">
+            <span class="chip"><i class="fa-solid fa-user"></i><span th:text="${session.loger.getStudentAccount()}">student</span></span>
+            <a class="btn" th:href="@{/logout}">退出登录</a>
+        </div>
+    </header>
+
+    <section class="card profile-card">
+        <div class="profile-top">
+            <div class="profile-avatar" th:text="${#strings.substring(studentProfile.studentName, 0, 1)}">学</div>
+            <div class="profile-top-info">
+                <h2 th:text="${studentProfile.studentName}">学生姓名</h2>
+                <p>欢迎回来，祝你考试顺利。</p>
+                <span class="account-badge">
+                    <i class="fa-solid fa-id-badge"></i>
+                    账号：<span th:text="${studentProfile.studentAccount}">123456</span>
+                </span>
+            </div>
+        </div>
+
+        <form id="profileForm" th:action="@{/student/updateProfile}" method="post" class="view-mode">
+            <div class="profile-grid">
+                <div class="info-item">
+                    <label><i class="fa-solid fa-user"></i>姓名</label>
+                    <div class="value" th:text="${studentProfile.studentName}">学生姓名</div>
+                    <input type="text" name="studentName" th:value="${studentProfile.studentName}" required>
+                </div>
+                <div class="info-item">
+                    <label><i class="fa-solid fa-envelope"></i>邮箱</label>
+                    <div class="value" th:text="${studentProfile.studentEmail}">student@demo.com</div>
+                    <input type="email" name="studentEmail" th:value="${studentProfile.studentEmail}" required>
+                </div>
+                <div class="info-item">
+                    <label><i class="fa-solid fa-users-line"></i>班级</label>
+                    <div class="value"
+                         th:text="${studentProfile.classe != null ?
+                                   ((studentProfile.classe.classeGrade == null ? '' : studentProfile.classe.classeGrade + ' ') +
+                                    (studentProfile.classe.classeMajor == null ? '' : studentProfile.classe.classeMajor + ' ') +
+                                    studentProfile.classe.classeName)
+                                   : ('班级ID: ' + studentProfile.classeId)}">计算机 1班</div>
+                    <select name="classeId" required>
+                        <option th:each="cla:${classes}" th:value="${cla.classeId}"
+                                th:text="${(cla.classeGrade == null ? '' : cla.classeGrade + ' ') + (cla.classeMajor == null ? '' : cla.classeMajor + ' ') + cla.classeName}"
+                                th:selected="${cla.classeId == studentProfile.classeId}"></option>
+                    </select>
+                </div>
+                <div class="info-item">
+                    <label><i class="fa-solid fa-layer-group"></i>年级</label>
+                    <div class="value" th:text="${studentProfile.studentGrade}">23级</div>
+                    <select name="gradeId">
+                        <option value="">请选择年级</option>
+                        <option th:each="g:${grades}" th:value="${g.gradeId}" th:text="${g.gradeName}" th:selected="${g.gradeId == studentProfile.gradeId}"></option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="profile-actions">
+                <button type="button" id="editBtn" class="btn primary"><i class="fa-solid fa-pen"></i>编辑信息</button>
+                <button type="submit" id="saveBtn" class="btn primary hidden"><i class="fa-solid fa-check"></i>保存修改</button>
+                <button type="button" id="cancelBtn" class="btn secondary hidden"><i class="fa-solid fa-xmark"></i>取消</button>
+                <a class="btn" th:href="@{/exam/toExam}"><i class="fa-solid fa-file-pen"></i>去参加考试</a>
+                <a class="btn" th:href="@{/exam/toHist/}+${session.loger.studentId}"><i class="fa-solid fa-clock-rotate-left"></i>查看记录</a>
+            </div>
+        </form>
+    </section>
+
+    <section class="card tips-card">
+        <h3>使用建议</h3>
+        <ul>
+            <li>建议先核对邮箱和班级信息，确保参加考试时账号无误。</li>
+            <li>账号为系统唯一标识，不可修改；如需变更请联系管理员。</li>
+            <li>考试开始前 5 分钟进入“考试”页面，避免错过入场时间。</li>
+        </ul>
+    </section>
+
+    <footer class="foot">© 2026 在线考试系统</footer>
+</div>
+
+<script th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
+<script>
+    $(function() {
+        var $form = $('#profileForm');
+        var $editBtn = $('#editBtn');
+        var $saveBtn = $('#saveBtn');
+        var $cancelBtn = $('#cancelBtn');
+        var $toast = $('#toast');
+        var $toastMsg = $('#toastMsg');
+
+        function showToast(message, isSuccess) {
+            $toast.removeClass('success error show');
+            $toast.addClass(isSuccess ? 'success' : 'error');
+            $toastMsg.text(message);
+            $toast.addClass('show');
+            setTimeout(function() {
+                $toast.removeClass('show');
+            }, 3000);
+        }
+
+        $editBtn.on('click', function() {
+            $form.removeClass('view-mode').addClass('edit-mode');
+            $editBtn.addClass('hidden');
+            $saveBtn.removeClass('hidden');
+            $cancelBtn.removeClass('hidden');
+        });
+
+        $cancelBtn.on('click', function() {
+            $form.removeClass('edit-mode').addClass('view-mode');
+            $editBtn.removeClass('hidden');
+            $saveBtn.addClass('hidden');
+            $cancelBtn.addClass('hidden');
+            $form[0].reset();
+        });
+
+        $form.on('submit', function(e) {
+            e.preventDefault();
+            $.ajax({
+                url: $form.attr('action'),
+                type: 'POST',
+                data: $form.serialize(),
+                success: function(res) {
+                    if (res.success) {
+                        showToast(res.message, true);
+                        $form.removeClass('edit-mode').addClass('view-mode');
+                        $editBtn.removeClass('hidden');
+                        $saveBtn.addClass('hidden');
+                        $cancelBtn.addClass('hidden');
+                        setTimeout(function() {
+                            location.reload();
+                        }, 1500);
+                    } else {
+                        showToast(res.message, false);
+                    }
+                },
+                error: function() {
+                    showToast('保存失败，请重试', false);
+                }
+            });
+        });
+    });
+</script>
+</body>
+</html>

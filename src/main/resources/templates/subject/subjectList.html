@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title>在线考试系统后台科目管理页面</title>
+    <meta content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, shrink-to-fit=no' name='viewport' />
+    <link rel="stylesheet" href="assets/css/bootstrap.min.css" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i">
+    <link rel="stylesheet" href="assets/css/ready.css" th:href="@{/assets/css/ready.css}">
+    <link rel="stylesheet" href="assets/css/admin-portal.css" th:href="@{/assets/css/admin-portal.css}">
+    <link rel="stylesheet" href="assets/css/demo.css" th:href="@{/assets/css/demo.css}">
+</head>
+<body>
+<div class="wrapper">
+    <div th:replace="commons/bar::header"></div>
+    <div th:replace="commons/bar::#sidebar(activeUri='/subject/getAll')"></div>
+
+    <div class="main-panel">
+        <div class="content">
+            <div class="container-fluid">
+                <h4 class="page-title">科目管理页面</h4>
+                <div class="row">
+                    <div class="col-md-12">
+                        <div><h2><a class="btn btn-success" th:href="@{/subject/toAdd}">科目添加</a></h2></div>
+                        <div class="card">
+                            <div class="card-body">
+                                <table class="table table-head-bg-success">
+                                    <thead>
+                                    <tr>
+                                        <th scope="col">#</th>
+                                        <th scope="col">科目名称</th>
+                                        <th scope="col">科目代码</th>
+                                        <th scope="col">状态</th>
+                                        <th scope="col">操作</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:each="subject,subjectStat:${subjects}">
+                                        <td th:text="${subjectStat.count}"></td>
+                                        <td th:text="${subject.subjectName}"></td>
+                                        <td th:text="${subject.subjectCode}"></td>
+                                        <td>
+                                            <span th:if="${subject.isActive == 1}" class="badge badge-success">启用</span>
+                                            <span th:if="${subject.isActive == 0}" class="badge badge-secondary">禁用</span>
+                                        </td>
+                                        <td>
+                                            <a class="btn btn-sm btn-info" th:href="@{/subject/toEdit/}+${subject.subjectId}">编辑</a>
+                                            <button th:attr="del_uri=@{/subject/delete/}+${subject.subjectId}" class="btn btn-sm btn-danger deleteBtn">删除</button>
+                                        </td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div th:replace="commons/bar::footer"></div>
+    </div>
+</div>
+<form id="deleteSubjectForm" method="post">
+    <input type="hidden" name="_method" value="delete">
+</form>
+<script src="assets/js/core/jquery.3.2.1.min.js" th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
+<script th:src="@{/webjars/layer/src/layer.js}"></script>
+<script>
+    $(".deleteBtn").click(function () {
+        if(confirm("确定要删除该科目吗？删除后无法恢复。")){
+            $("#deleteSubjectForm").attr("action",$(this).attr("del_uri")).submit();
+        }
+        return false;
+    });
+</script>
+</body>
+</html>

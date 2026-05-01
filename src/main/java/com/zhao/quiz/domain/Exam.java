@@ -1,9 +1,7 @@
 package com.zhao.quiz.domain;
 
-import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.Data;
 
-import java.time.LocalDateTime;
 import java.util.Date;
 @Data
 public class Exam {
@@ -11,5 +9,9 @@ public class Exam {
     private int paperId;
     private Date examBegin;
     private Date examEnd;
+    private Integer examDurationMinutes;
+    private String targetClasseNames;
+    private String targetGradeIds;
+    private Integer ownerTeacherId;
     private Paper paper;
 }

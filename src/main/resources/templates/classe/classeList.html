@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en"	xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="assets/css/bootstrap.min.css" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i">
     <link rel="stylesheet" href="assets/css/ready.css" th:href="@{/assets/css/ready.css}">
+    <link rel="stylesheet" href="assets/css/admin-portal.css" th:href="@{/assets/css/admin-portal.css}">
     <link rel="stylesheet" href="assets/css/demo.css" th:href="@{/assets/css/demo.css}">
 </head>
 <body>
@@ -32,6 +33,9 @@
                                     <tr>
                                         <th scope="col">#</th>
                                         <th scope="col">班级名</th>
+                                        <th scope="col">年级</th>
+                                        <th scope="col">专业</th>
+                                        <th scope="col">开设科目</th>
                                         <th scope="col">班主任</th>
                                         <th scope="col">操作</th>
                                     </tr>
@@ -40,7 +44,10 @@
                                     <tr th:each="cla,claStat:${classes}">
                                         <td th:text="${claStat.count}"></td>
                                         <td th:text="${cla.classeName}"></td>
-                                        <td th:text="${cla.teacher.teacherName}"></td>
+                                        <td th:text="${#strings.isEmpty(cla.classeGrade) ? '-' : cla.classeGrade}"></td>
+                                        <td th:text="${#strings.isEmpty(cla.classeMajor) ? '-' : cla.classeMajor}"></td>
+                                        <td th:text="${#strings.isEmpty(cla.subjectNames) ? '未设置' : cla.subjectNames}"></td>
+                                        <td th:text="${cla.teacher != null ? cla.teacher.teacherName : '未分配'}"></td>
                                         <td>
                                             <a class="btn btn-sm btn-info" th:href="@{/classe/toEditClasse/}+${cla.classeId}">编辑</a>
                                             <button th:attr="del_uri=@{/classe/deleteClasse/}+${cla.classeId}" class="btn btn-sm btn-danger deleteBtn">删除</button>
@@ -58,7 +65,7 @@
         <div th:replace="commons/bar::footer"></div>
 </div>
 </div>
-//删除表单
+<!-- 删除表单 -->
 <form id="deleteClasseForm" method="post">
     <input type="hidden" name="_method" value="delete">
 </form>
@@ -85,3 +92,5 @@
 </script>
 </body>
 </html>
+
+

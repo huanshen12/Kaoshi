@@ -7,51 +7,186 @@
     <link rel="stylesheet" href="assets/css/bootstrap.min.css" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i">
     <link rel="stylesheet" href="assets/css/ready.css" th:href="@{/assets/css/ready.css}">
+    <link rel="stylesheet" href="assets/css/admin-portal.css" th:href="@{/assets/css/admin-portal.css}">
     <link rel="stylesheet" href="assets/css/demo.css" th:href="@{/assets/css/demo.css}">
+    <style>
+        .class-picker {
+            border: 1px solid #d7e2f2;
+            border-radius: 10px;
+            background: #f8fbff;
+            padding: 12px;
+        }
+        .class-picker-filters {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1.4fr;
+            gap: 8px;
+            margin-bottom: 10px;
+        }
+        .class-picker-list {
+            max-height: 260px;
+            overflow: auto;
+            border: 1px solid #dbe4f0;
+            border-radius: 8px;
+            background: #fff;
+        }
+        .class-option {
+            display: block;
+            margin: 0;
+            padding: 11px 12px;
+            border-bottom: 1px solid #eef2f7;
+            line-height: 1.45;
+        }
+        .class-option:last-child {
+            border-bottom: 0;
+        }
+        .class-option:hover {
+            background: #f1f7ff;
+        }
+        .class-option-main {
+            color: #1f2937;
+            font-weight: 600;
+        }
+        .class-option-sub {
+            display: block;
+            color: #64748b;
+            font-size: 12px;
+            margin-top: 2px;
+        }
+        .class-picker-summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #64748b;
+            font-size: 12px;
+            margin: 8px 0;
+        }
+        .assignment-subjects {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+        .assignment-subject {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin: 0;
+            border: 1px solid #dbeafe;
+            border-radius: 6px;
+            background: #f8fbff;
+            color: #1f2937;
+            padding: 5px 9px;
+            cursor: pointer;
+            font-size: 13px;
+        }
+        .assignment-subject:hover {
+            border-color: #93c5fd;
+            background: #eff6ff;
+        }
+        .assignment-subject input {
+            margin: 0;
+        }
+        @media (max-width: 768px) {
+            .class-picker-filters {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
 </head>
 <body>
 <div class="wrapper">
-    <!--header-->
     <div th:replace="commons/bar::header"></div>
-
-    <!--slidebar-->
     <div th:replace="commons/bar::#sidebar(activeUri='/teacher/getAllTeacher')"></div>
 
-    <!--main panel-->
     <div class="main-panel">
         <div class="content">
             <div class="container-fluid">
-                <h4 class="page-title">教师管理页面</h4>
-                <div class="col-md-6">
+                <h4 class="page-title" th:text="${teacher!=null}?'编辑教师':'添加教师'">教师管理</h4>
+                <div class="col-md-8">
                     <form th:action="@{/teacher/addTeacher}" method="post">
                         <input type="hidden" name="_method" value="put" th:if="${teacher!=null}">
                         <input type="hidden" name="teacherId" th:if="${teacher!=null}" th:value="${teacher.teacherId}">
                     <div class="card">
                         <div class="card-body">
-                            <!--区分添加还是修改teacher==null？-->
+                            <div class="alert alert-danger" th:if="${assignmentError != null}" th:text="${assignmentError}"></div>
                             <div class="form-group">
                                 <label for="name">姓名</label>
-                                <input type="text" class="form-control" id="name" name="teacherName" th:value="${(teacher!=null)}?${(teacher.teacherName)}" placeholder="shuzhao">
+                                <input type="text" class="form-control" id="name" name="teacherName" th:value="${(teacher!=null)}?${(teacher.teacherName)}" placeholder="教师姓名" required>
                             </div>
                             <div class="form-group">
-                                <label for="name">账号</label>
-                                <input type="text" class="form-control" id="account" name="teacherAccount" th:value="${(teacher!=null)}?${teacher.teacherAccount}" placeholder="shuzhao11 or 2020001">
+                                <label for="account">账号</label>
+                                <input type="text" class="form-control" id="account" name="teacherAccount" th:value="${(teacher!=null)}?${teacher.teacherAccount}" placeholder="登录账号" required>
                             </div>
                             <div class="form-group">
                                 <label for="email">邮箱</label>
-                                <input type="email" class="form-control" id="email" name="teacherEmail" th:value="${(teacher!=null)}?${teacher.teacherEmail}" placeholder="Enter Email">
-                                <small id="emailHelp" class="form-text text-muted">你的邮箱，我不会泄露</small>
+                                <input type="email" class="form-control" id="email" name="teacherEmail" th:value="${(teacher!=null)}?${teacher.teacherEmail}" placeholder="教师邮箱">
                             </div>
                             <div class="form-group">
                                 <label for="password">密码</label>
-                                <input type="password" class="form-control" id="password" name="teacherPwd" th:value="${(teacher!=null)}?${teacher.getTeacherPwd()}" placeholder="Password">
+                                <input type="password" class="form-control" id="password" name="teacherPwd" th:value="${(teacher!=null)}?${teacher.getTeacherPwd()}" placeholder="登录密码" required>
+                                <button type="button" class="btn btn-sm btn-outline-secondary mt-1 showpwd">显示密码</button>
                             </div>
-                            <button class="btn btn-primary btn-border btn-round showpwd">显示密码</button>
+                            <div class="form-group">
+                                <label for="teacherMajor">专业方向</label>
+                                <input type="text" class="form-control" id="teacherMajor" name="teacherMajor" th:value="${(teacher!=null)}?${teacher.teacherMajor}" placeholder="专业方向">
+                            </div>
+                            <div class="form-group">
+                                <label for="subjectId">主授科目</label>
+                                <select id="subjectId" class="form-control" name="subjectId">
+                                    <option value="">请选择科目</option>
+                                    <option th:each="sub:${subjects}" th:value="${sub.subjectId}" th:text="${sub.subjectName}" th:selected="${teacher != null and teacher.subjectId != null and #strings.equals(sub.subjectId, teacher.subjectId)}"></option>
+                                </select>
+                                <small class="form-text text-muted">教师的主要教学方向；实际任课权限以“任教安排”为准。</small>
+                            </div>
+                            <div class="form-group">
+                                <label>任教安排</label>
+                                <div class="class-picker">
+                                    <div class="class-picker-filters">
+                                        <select id="classGradeFilter" class="form-control form-control-sm">
+                                            <option value="">全部年级</option>
+                                        </select>
+                                        <select id="classMajorFilter" class="form-control form-control-sm">
+                                            <option value="">全部专业</option>
+                                        </select>
+                                        <input id="classKeyword" type="text" class="form-control form-control-sm" placeholder="搜索班级/年级/专业">
+                                    </div>
+                                    <div class="class-picker-summary">
+                                        <span id="classVisibleCount">0 个班级可选</span>
+                                        <button id="clearClassFilters" type="button" class="btn btn-sm btn-link p-0">清空筛选</button>
+                                    </div>
+                                    <div id="classPickerList" class="class-picker-list">
+                                        <div class="class-option"
+                                             th:each="cla:${allClasses}"
+                                             th:attr="data-grade=${cla.classeGrade},data-major=${cla.classeMajor},data-name=${cla.classeName},data-label=${cla.displayName}">
+                                            <div>
+                                                <span class="class-option-main" th:text="${cla.displayName}">年级 / 专业 / 班级</span>
+                                                <span class="class-option-sub"
+                                                      th:text="${#strings.isEmpty(cla.subjectNames) ? '该班级尚未设置课程，请先到专业管理中编辑课程' : '开设科目：' + cla.subjectNames}">开设科目</span>
+                                            </div>
+                                            <div class="assignment-subjects" th:if="${!#strings.isEmpty(cla.subjectIds)}">
+                                                <label class="assignment-subject"
+                                                       th:each="sub:${subjects}"
+                                                       th:if="${#strings.contains(',' + cla.subjectIds + ',', ',' + sub.subjectId + ',')}">
+                                                    <input type="checkbox"
+                                                           name="assignmentKeys"
+                                                           th:value="${cla.classeId + '_' + sub.subjectId}"
+                                                           th:checked="${selectedAssignmentKeys != null and #lists.contains(selectedAssignmentKeys, cla.classeId + '_' + sub.subjectId)}">
+                                                    <span th:text="${sub.subjectName}">科目</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="class-picker-summary">
+                                        <span id="classSelectedCount">已选 0 个任教科目</span>
+                                    </div>
+                                </div>
+                                <small class="form-text text-muted">先在专业管理中为专业按年级设置课程，再在这里给老师分配具体班级和科目。同一个班级的同一科目只能分配给一位任课教师。</small>
+                            </div>
                         </div>
                     </div>
                         <div class="card-action">
                             <button class="btn btn-success" th:text="${(teacher!=null)}?'修改':'添加'"></button>
-                            <button class="btn btn-danger">取消</button>
+                            <a class="btn btn-danger" th:href="@{/teacher/getAllTeacher}">取消</a>
                         </div>
                     </form>
                     </div>
@@ -63,12 +198,93 @@
     <!--footer-->
     <div th:replace="commons/bar::footer"></div>
 <script src="assets/js/core/jquery.3.2.1.min.js" th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
-//显示密码
 <script>
     $(".showpwd").click(function () {
         $("#password").attr("type","text");
         return false;
-    })
+    });
+
+    function normalizeClassValue(value) {
+        value = $.trim(value || "");
+        return value === "" ? "未配置" : value;
+    }
+
+    function rebuildClassSelect($select, values, allText, keepValue) {
+        var selected = keepValue ? $select.val() : "";
+        $select.empty().append($("<option>").val("").text(allText));
+        values.sort().forEach(function (value) {
+            $select.append($("<option>").val(value).text(value));
+        });
+        if (selected && values.indexOf(selected) >= 0) {
+            $select.val(selected);
+        }
+    }
+
+    function collectClassValues(attrName, gradeFilter) {
+        var values = [];
+        $(".class-option").each(function () {
+            var grade = normalizeClassValue($(this).attr("data-grade"));
+            if (gradeFilter && grade !== gradeFilter) {
+                return;
+            }
+            var value = normalizeClassValue($(this).attr(attrName));
+            if (values.indexOf(value) < 0) {
+                values.push(value);
+            }
+        });
+        return values;
+    }
+
+    function refreshClassFilters() {
+        rebuildClassSelect($("#classGradeFilter"), collectClassValues("data-grade"), "全部年级", true);
+        rebuildClassSelect($("#classMajorFilter"), collectClassValues("data-major", $("#classGradeFilter").val()), "全部专业", true);
+    }
+
+    function applyClassFilters() {
+        var grade = $("#classGradeFilter").val();
+        var major = $("#classMajorFilter").val();
+        var keyword = $.trim($("#classKeyword").val() || "").toLowerCase();
+        var visibleCount = 0;
+        $(".class-option").each(function () {
+            var $item = $(this);
+            var itemGrade = normalizeClassValue($item.attr("data-grade"));
+            var itemMajor = normalizeClassValue($item.attr("data-major"));
+            var label = normalizeClassValue($item.attr("data-label"));
+            var text = (label + " " + itemGrade + " " + itemMajor + " " + normalizeClassValue($item.attr("data-name"))).toLowerCase();
+            var visible = (!grade || itemGrade === grade)
+                && (!major || itemMajor === major)
+                && (!keyword || text.indexOf(keyword) >= 0);
+            $item.toggle(visible);
+            if (visible) {
+                visibleCount++;
+            }
+        });
+        $("#classVisibleCount").text(visibleCount + " 个班级可选");
+        renderSelectedAssignments();
+    }
+
+    function renderSelectedAssignments() {
+        var selected = $(".class-option input[name='assignmentKeys']:checked");
+        $("#classSelectedCount").text("已选 " + selected.length + " 个任教科目");
+    }
+
+    $(function () {
+        refreshClassFilters();
+        applyClassFilters();
+
+        $("#classGradeFilter").on("change", function () {
+            rebuildClassSelect($("#classMajorFilter"), collectClassValues("data-major", $(this).val()), "全部专业", false);
+            applyClassFilters();
+        });
+        $("#classMajorFilter, #classKeyword").on("input change", applyClassFilters);
+        $("#clearClassFilters").on("click", function () {
+            $("#classGradeFilter").val("");
+            rebuildClassSelect($("#classMajorFilter"), collectClassValues("data-major"), "全部专业", false);
+            $("#classKeyword").val("");
+            applyClassFilters();
+        });
+        $(document).on("change", ".class-option input[name='assignmentKeys']", renderSelectedAssignments);
+    });
 </script>
 
 

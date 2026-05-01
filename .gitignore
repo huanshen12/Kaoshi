@@ -1,8 +1,16 @@
 HELP.md
 target/
+.m2/
+.mvn-local-settings.xml
+_paper_reading_tmp/
+*.log
+*.doc
+*.docx
+*.pdf
 !.mvn/wrapper/maven-wrapper.jar
 !**/src/main/**
 !**/src/test/**
+src/main/resources/mybatis/mapper/com/
 
 ### STS ###
 .apt_generated

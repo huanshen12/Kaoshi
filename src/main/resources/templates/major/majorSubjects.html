@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title>专业课程设置</title>
+    <meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, shrink-to-fit=no" name="viewport" />
+    <link rel="stylesheet" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/ready.css}">
+    <link rel="stylesheet" th:href="@{/assets/css/admin-portal.css}">
+    <style>
+        .grade-card + .grade-card {
+            margin-top: 14px;
+        }
+        .course-toolbar {
+            display: grid;
+            grid-template-columns: minmax(220px, 1fr) auto auto;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        .selected-course-box {
+            border: 1px dashed #cbd5e1;
+            border-radius: 8px;
+            background: #f8fbff;
+            padding: 10px;
+            margin-bottom: 12px;
+            min-height: 50px;
+        }
+        .selected-course-title {
+            color: #475569;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+        .selected-course-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .selected-course-tag {
+            border: 0;
+            border-radius: 999px;
+            background: #dbeafe;
+            color: #1d4ed8;
+            padding: 4px 10px;
+            cursor: pointer;
+            font-size: 12px;
+        }
+        .subject-library-title {
+            display: flex;
+            justify-content: space-between;
+            color: #64748b;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+        .subject-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 8px;
+            max-height: 260px;
+            overflow: auto;
+            border: 1px solid #e3e8ef;
+            border-radius: 8px;
+            background: #fff;
+            padding: 10px;
+        }
+        .subject-option {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            margin: 0;
+            padding: 8px 10px;
+            border: 1px solid #e3e8ef;
+            border-radius: 6px;
+            background: #fff;
+            cursor: pointer;
+            min-height: 38px;
+        }
+        .subject-option:hover {
+            border-color: #93c5fd;
+            background: #f8fbff;
+        }
+        .subject-option.is-selected {
+            border-color: #3b82f6;
+            background: #eff6ff;
+            color: #1d4ed8;
+            font-weight: 600;
+        }
+        .subject-option input {
+            margin: 0;
+        }
+        .subject-meta {
+            color: #94a3b8;
+            font-size: 12px;
+            margin-left: 4px;
+        }
+        @media (max-width: 768px) {
+            .course-toolbar {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="wrapper">
+    <div th:replace="commons/bar::header"></div>
+    <div th:replace="commons/bar::#sidebar(activeUri='/major/getAll')"></div>
+
+    <div class="main-panel">
+        <div class="content">
+            <div class="container-fluid">
+                <h4 class="page-title">编辑专业课程</h4>
+                <div class="row">
+                    <div class="col-md-10">
+                        <form th:action="@{/major/saveSubjects}" method="post">
+                            <input type="hidden" name="majorId" th:value="${major.majorId}">
+                            <div class="card">
+                                <div class="card-header">
+                                    <strong th:text="${major.majorName}">专业名称</strong>
+                                    <span class="text-muted ml-2">按年级维护该专业开设科目</span>
+                                </div>
+                                <div class="card-body">
+                                    <div class="alert alert-info mb-3">
+                                        每个专业的课程独立保存。班级会根据自己的年级和专业继承这里的科目，教师任课只能从班级已开设科目中选择。
+                                    </div>
+                                    <div th:if="${#lists.isEmpty(subjects)}" class="text-muted">
+                                        暂无科目，请先到科目管理中添加科目。
+                                    </div>
+                                    <div class="card grade-card" th:each="plan:${plans}">
+                                        <div class="card-header d-flex justify-content-between align-items-center">
+                                            <strong th:text="${plan.grade.gradeName}">年级</strong>
+                                            <span class="text-muted selected-count">已选 0 门</span>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="selected-course-box">
+                                                <div class="selected-course-title">该专业该年级已开设课程</div>
+                                                <div class="selected-course-tags"></div>
+                                            </div>
+                                            <div class="course-toolbar">
+                                                <input type="text" class="form-control form-control-sm subject-filter" placeholder="筛选科目名称或代码">
+                                                <button type="button" class="btn btn-sm btn-outline-primary select-filtered-subjects">勾选当前筛选</button>
+                                                <button type="button" class="btn btn-sm btn-outline-secondary clear-grade-subjects">清空本年级</button>
+                                            </div>
+                                            <div class="subject-library-title">
+                                                <span>候选科目库（来自科目管理，勾选后才属于本专业）</span>
+                                                <span class="visible-subject-count">0 门可选</span>
+                                            </div>
+                                            <div class="subject-grid">
+                                                <label class="subject-option"
+                                                       th:each="subject:${subjects}"
+                                                       th:attr="data-subject-id=${subject.subjectId},data-subject-name=${subject.subjectName},data-subject-text=${subject.subjectName + ' ' + (subject.subjectCode == null ? '' : subject.subjectCode)}">
+                                                    <input type="checkbox"
+                                                           th:name="'subjectIds_' + ${plan.grade.gradeId}"
+                                                           th:value="${subject.subjectId}"
+                                                           th:checked="${#lists.contains(plan.subjectIds, subject.subjectId)}">
+                                                    <span th:text="${subject.subjectName}">科目</span>
+                                                    <span class="subject-meta" th:if="${!#strings.isEmpty(subject.subjectCode)}" th:text="${subject.subjectCode}">代码</span>
+                                                </label>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="card-action">
+                                <button class="btn btn-success" type="submit">保存课程设置</button>
+                                <a class="btn btn-danger" th:href="@{/major/getAll}">返回</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div th:replace="commons/bar::footer"></div>
+    </div>
+</div>
+<script th:src="@{/webjars/jquery/3.2.1/jquery.js}"></script>
+<script>
+    function refreshGradeCard($card) {
+        var keyword = $.trim($card.find(".subject-filter").val() || "").toLowerCase();
+        var visibleCount = 0;
+        $card.find(".subject-option").each(function () {
+            var $option = $(this);
+            var text = String($option.attr("data-subject-text") || "").toLowerCase();
+            var checked = $option.find("input[type='checkbox']").prop("checked");
+            var visible = !keyword || text.indexOf(keyword) >= 0;
+            $option.toggle(visible);
+            $option.toggleClass("is-selected", checked);
+            if (visible) {
+                visibleCount++;
+            }
+        });
+
+        var $checked = $card.find(".subject-option input[type='checkbox']:checked");
+        $card.find(".selected-count").text("已选 " + $checked.length + " 门");
+        $card.find(".visible-subject-count").text(visibleCount + " 门可选");
+
+        var $tags = $card.find(".selected-course-tags");
+        $tags.empty();
+        if ($checked.length === 0) {
+            $tags.append($("<span>").addClass("text-muted").text("暂未选择课程"));
+            return;
+        }
+        $checked.each(function () {
+            var $option = $(this).closest(".subject-option");
+            var subjectId = $option.attr("data-subject-id");
+            var subjectName = $option.attr("data-subject-name");
+            $tags.append(
+                $("<button>")
+                    .attr("type", "button")
+                    .addClass("selected-course-tag")
+                    .attr("data-subject-id", subjectId)
+                    .text(subjectName + " ×")
+            );
+        });
+    }
+
+    $(".grade-card").each(function () {
+        refreshGradeCard($(this));
+    });
+    $(".subject-filter").on("input", function () {
+        refreshGradeCard($(this).closest(".grade-card"));
+    });
+    $(".subject-option input[type='checkbox']").on("change", function () {
+        refreshGradeCard($(this).closest(".grade-card"));
+    });
+    $(".select-filtered-subjects").on("click", function () {
+        var $card = $(this).closest(".grade-card");
+        $card.find(".subject-option:visible input[type='checkbox']").prop("checked", true);
+        refreshGradeCard($card);
+    });
+    $(".clear-grade-subjects").on("click", function () {
+        var $card = $(this).closest(".grade-card");
+        $card.find("input[type='checkbox']").prop("checked", false);
+        refreshGradeCard($card);
+    });
+    $(".selected-course-tags").on("click", ".selected-course-tag", function () {
+        var $card = $(this).closest(".grade-card");
+        var subjectId = $(this).attr("data-subject-id");
+        $card.find(".subject-option[data-subject-id='" + subjectId + "'] input[type='checkbox']").prop("checked", false);
+        refreshGradeCard($card);
+    });
+</script>
+</body>
+</html>

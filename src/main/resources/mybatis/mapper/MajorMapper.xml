@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.zhao.quiz.mapper.MajorMapper">
+
+    <resultMap id="majorResult" type="com.zhao.quiz.domain.Major">
+        <id property="majorId" column="major_id"/>
+        <result property="majorName" column="major_name"/>
+        <result property="majorCode" column="major_code"/>
+        <result property="isActive" column="is_active"/>
+    </resultMap>
+
+    <select id="getAll" resultMap="majorResult">
+        SELECT * FROM major ORDER BY major_id
+    </select>
+
+    <select id="getActive" resultMap="majorResult">
+        SELECT * FROM major WHERE is_active = 1 ORDER BY major_id
+    </select>
+
+    <select id="getById" resultMap="majorResult">
+        SELECT * FROM major WHERE major_id = #{majorId}
+    </select>
+
+    <insert id="add" parameterType="com.zhao.quiz.domain.Major" useGeneratedKeys="true" keyProperty="majorId">
+        INSERT INTO major (major_name, major_code, is_active)
+        VALUES (#{majorName}, #{majorCode}, COALESCE(#{isActive}, 1))
+    </insert>
+
+    <update id="update" parameterType="com.zhao.quiz.domain.Major">
+        UPDATE major
+        SET major_name = #{majorName}, major_code = #{majorCode}, is_active = #{isActive}
+        WHERE major_id = #{majorId}
+    </update>
+
+    <delete id="delete">
+        DELETE FROM major WHERE major_id = #{majorId}
+    </delete>
+
+    <select id="querySubjectIdsByMajorAndGrade" resultType="java.lang.Integer">
+        SELECT subject_id
+        FROM major_grade_subject
+        WHERE major_id = #{majorId}
+          AND grade_id = #{gradeId}
+        ORDER BY subject_id
+    </select>
+
+    <delete id="clearMajorGradeSubjects">
+        DELETE FROM major_grade_subject
+        WHERE major_id = #{majorId}
+          AND grade_id = #{gradeId}
+    </delete>
+
+    <insert id="addMajorGradeSubject">
+        INSERT IGNORE INTO major_grade_subject(major_id, grade_id, subject_id)
+        VALUES(#{majorId}, #{gradeId}, #{subjectId})
+    </insert>
+
+</mapper>

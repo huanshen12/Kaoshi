@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title>专业管理</title>
+    <meta content='width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0, shrink-to-fit=no' name='viewport' />
+    <link rel="stylesheet" href="assets/css/bootstrap.min.css" th:href="@{/webjars/bootstrap/4.0.0/css/bootstrap.css}">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Nunito:200,200i,300,300i,400,400i,600,600i,700,700i,800,800i,900,900i">
+    <link rel="stylesheet" href="assets/css/ready.css" th:href="@{/assets/css/ready.css}">
+    <link rel="stylesheet" href="assets/css/admin-portal.css" th:href="@{/assets/css/admin-portal.css}">
+</head>
+<body>
+<div class="wrapper">
+    <div th:replace="commons/bar::header"></div>
+    <div th:replace="commons/bar::#sidebar(activeUri='/major/getAll')"></div>
+
+    <div class="main-panel">
+        <div class="content">
+            <div class="container-fluid">
+                <h4 class="page-title" th:text="${major!=null}?'编辑专业':'添加专业'">专业管理</h4>
+                <div class="col-md-6">
+                    <form th:action="${major!=null}?@{/major/edit}:@{/major/add}" method="post">
+                        <input type="hidden" name="majorId" th:if="${major!=null}" th:value="${major.majorId}">
+                        <div class="card">
+                            <div class="card-body">
+                                <div class="form-group">
+                                    <label>专业名称</label>
+                                    <input type="text" class="form-control" name="majorName" th:value="${major?.majorName}" placeholder="例如：计算机科学与技术" required>
+                                </div>
+                                <div class="form-group">
+                                    <label>专业代码</label>
+                                    <input type="text" class="form-control" name="majorCode" th:value="${major?.majorCode}" placeholder="例如：080901">
+                                </div>
+                                <div class="form-group">
+                                    <label>状态</label>
+                                    <select class="form-control" name="isActive">
+                                        <option value="1" th:selected="${major==null or major.isActive==1}">启用</option>
+                                        <option value="0" th:selected="${major!=null and major.isActive==0}">禁用</option>
+                                    </select>
+                                </div>
+                            </div>
+                            <div class="card-action">
+                                <button class="btn btn-success" th:text="${major!=null}?'修改':'添加'"></button>
+                                <a class="btn btn-danger" th:href="@{/major/getAll}">取消</a>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <div th:replace="commons/bar::footer"></div>
+    </div>
+</div>
+</body>
+</html>
