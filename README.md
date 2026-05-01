@@ -1,69 +1,161 @@
-**声明:任何未经本人授权的商业用途的都是侵权违法行为!有人想躲过审查找我删除仓库的!有公司打电话给我调查了,望知晓!
+# 在线考试与学情分析系统
 
-介绍：
-----
-*  项目名称：`在线考试系统`
-*  开发环境：Tomcat9.0 Mysql5.17 springboot、springmvc、mybatis、thymeleaf、bootstrap、maven、druid、jquery、ajax、layer、lombok、              devtools、pagehelper 
-*  开发工具：Navicat+Idea
-*  项目描述： 这个项目是我的毕业设计，前后一个月完成（2020年1月）。该项目是一个基于springboot快速集成SSM搭建的在线考试的系统，实现在线考试，后台出题、前台考试、自动阅卷。分前台考试和后台管理；前台是学生注册登录进入，有两个功能模块一个是考试，另一个是记录。后台是分管理员和教师两种权限登录，后台有学生管理、教师管理、班级管理、试题管理、试卷管理、考试管理、成绩管理几大功能模块；项目特色：试题可以分类（例如java类多选题）、分页查看；同样可以分类为试卷添加试题，也可以人工组题和随机出题（随机批量添加），以及批量移除。实现自动化无纸化考试
+基于 Spring Boot 的在线考试管理系统，面向学校课程考试、教师组卷阅卷、学生在线答题和成绩分析等场景。系统分为学生端和后台管理端，支持试题库、试卷、考试发布、自动阅卷、人工阅卷、成绩记录、班级洞悉和学生学情分析等完整流程。
 
-截图：
-----
-### 前台
-*  前台首页
-<img src="https://github.com/shuzhao11/quiz/blob/master/images/Image.png" width="1080" heigh="720"/>-
-*  学生注册
-<img src="https://github.com/shuzhao11/quiz/blob/master/images/Image6regist.png" width="1080" heigh="720"/>-
-*  前台登录
-<img src="https://github.com/shuzhao11/quiz/blob/master/images/Image1.png" width="1080" heigh="720"/>-
-*  登录后
-<img src="https://github.com/shuzhao11/quiz/blob/master/images/Image3.png" width="1080" heigh="720"/>-
-*  考试列表
-<img src="https://github.com/shuzhao11/quiz/blob/master/images/Image4.png" width="1080" heigh="720"/>-
-*  具体考试
-<img src="https://github.com/shuzhao11/quiz/blob/master/images/Image5a.png" width="1080" heigh="720"/>-
-*  记录列表
-<img src="https://github.com/shuzhao11/quiz/blob/master/images/Image5.png" width="1080" heigh="720"/>-
-*  具体记录
-<img src="https://github.com/shuzhao11/quiz/blob/master/images/Image6.png" width="1080" heigh="720"/>-
+## 项目特点
 
-### 后台
-*  后台登录
-<img src="https://github.com/shuzhao11/quiz/blob/master/images/Image2.png" width="1080" heigh="720"/>-
-*  后台首页
-<img src="https://github.com/shuzhao11/quiz/blob/master/images/Image7.png" width="1080" heigh="720"/>-
-*  教师管理
-<img src="https://github.com/shuzhao11/quiz/blob/master/images/Image8.png" width="1080" heigh="720"/>-
-*  教师编辑
-<img src="https://github.com/shuzhao11/quiz/blob/master/images/Image6tea.png" width="1080" heigh="720"/>-
-*  教师删除
-<img src="https://github.com/shuzhao11/quiz/blob/master/images/Image8del.png" width="1080" heigh="720"/>-
-*  试题管理
-<img src="https://github.com/shuzhao11/quiz/blob/master/images/Image9.png" width="1080" heigh="720"/>-
-*  试卷管理
-<img src="https://github.com/shuzhao11/quiz/blob/master/images/Image10.png" width="1080" heigh="720"/>-
-*  人工组题
-<img src="https://github.com/shuzhao11/quiz/blob/master/images/Image10per.png" width="1080" heigh="720"/>-
-*  批量移除
-<img src="https://github.com/shuzhao11/quiz/blob/master/images/Image10que.png" width="1080" heigh="720"/>-
-*  随机组题
-<img src="https://github.com/shuzhao11/quiz/blob/master/images/Image11.png" width="1080" heigh="720"/>-
-*  考试管理
-<img src="https://github.com/shuzhao11/quiz/blob/master/images/Image12.png" width="1080" heigh="720"/>-
-*  记录管理
-<img src="https://github.com/shuzhao11/quiz/blob/master/images/Image13.png" width="1080" heigh="720"/>-
-*  及格率
-<img src="https://github.com/shuzhao11/quiz/blob/master/images/Image14.png" width="1080" heigh="720"/>-
-*  连接池监控
-<img src="https://github.com/shuzhao11/quiz/blob/master/images/Image15.png" width="1080" heigh="720"/>-
+- 支持学生、普通教师、管理员多角色登录。
+- 支持年级、专业、班级、科目、教师任教关系维护。
+- 支持单选题、多选题、判断题、主观题、组合题等题型。
+- 客观题自动阅卷，主观题和组合题支持教师人工批阅。
+- 多选题支持漏选给分、错选不得分的半对得分机制。
+- 支持按题型数量随机组卷，也支持人工选题组卷。
+- 试卷可设置私有或共享，教师权限按共享范围和任教范围控制。
+- 记录管理支持按年级、班级、科目、考试场次递进筛选。
+- 班级洞悉和学生学情分析基于最近考试记录生成统计图表。
 
-提示：
-----
-*  
-*  1.已经完整上传项目和数据库sql文件,部署项目导入maven依赖即可运行;登录系统localhost：8080自动跳转index页面。
-*  2.附上csdn的项目部署教程https://blog.csdn.net/qq_40865690/article/details/115203208
+## 功能模块
 
+### 学生端
 
-  
-        加的好友太多了，留个QQ：1258104016
+- 学生注册与登录
+- 查看可参加考试
+- 在线答题、倒计时、自动交卷
+- 查看历史考试记录
+- 查看试卷详情和题目得分
+- 学情画像与最近考试趋势分析
+
+### 后台管理端
+
+- 管理工作台：展示系统核心统计数据和考试趋势。
+- 年级管理：维护年级基础信息。
+- 专业管理：维护专业，并配置不同年级专业对应课程。
+- 科目管理：维护课程科目基础信息。
+- 班级管理：维护班级、所属年级专业和班主任。
+- 教师管理：维护教师账号、主授科目、授权科目、任教班级-科目关系。
+- 学生管理：维护学生账号、所属年级班级等信息。
+- 试题管理：维护题库，支持私有/公开筛选和多题型创建。
+- 试卷管理：维护试卷，支持人工组题、随机组题、试卷共享和权限控制。
+- 考试管理：发布考试，按教师权限限制可选择试卷。
+- 记录管理：按年级、班级、科目、考试场次筛选考试记录，查看学生排名和试卷详情。
+- 阅卷管理：展示待批阅试卷，对主观题和组合题进行人工评分。
+- 班级洞悉：教师按班级和科目查看学生成绩分布、趋势和薄弱情况。
+
+## 权限设计
+
+- 管理员可以维护基础数据、教师、学生、题库、试卷和考试。
+- 普通教师只能访问自己创建、被授权或任教范围内的数据。
+- 教师发布考试时，只能选择自己可管理的试卷。
+- 班主任可以查看所管理班级的整体学情。
+- 任课教师只能查看自己任教班级对应科目的考试和成绩。
+- 被共享试卷按权限区分为可查看和可管理试题，避免越权编辑试卷基础信息。
+
+## 技术栈
+
+- Java 8
+- Spring Boot 2.2.2
+- Spring MVC
+- MyBatis / tk.mybatis
+- Thymeleaf
+- MySQL
+- Druid 连接池
+- PageHelper
+- Bootstrap 4
+- jQuery / Layer
+- Maven
+
+## 本地运行
+
+### 1. 准备环境
+
+- JDK 1.8
+- Maven 3.x
+- MySQL 5.7 或 8.x
+- IntelliJ IDEA 或其他 Java IDE
+
+### 2. 初始化数据库
+
+创建数据库：
+
+```sql
+CREATE DATABASE quiz DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_general_ci;
+```
+
+导入基础数据：
+
+```bash
+mysql -u root -p quiz < quiz.sql
+```
+
+项目启动时会通过 `SchemaUpgradeRunner` 自动补齐新增表结构和字段，用于支持年级、专业、科目、共享、人工阅卷、学情分析等扩展功能。
+
+### 3. 修改数据库配置
+
+根据本机 MySQL 配置修改：
+
+```yaml
+spring:
+  datasource:
+    username: root
+    password: 123456
+    url: jdbc:mysql://localhost:3306/quiz?useUnicode=true&characterEncoding=utf-8&useSSL=false&&serverTimezone=Asia/Shanghai
+```
+
+配置文件位置：
+
+```text
+src/main/resources/application.yml
+```
+
+### 4. 启动项目
+
+方式一，使用 Maven：
+
+```bash
+mvn spring-boot:run
+```
+
+方式二，打包后运行：
+
+```bash
+mvn -DskipTests package
+java -jar target/quiz-0.0.1-SNAPSHOT.war
+```
+
+访问地址：
+
+```text
+http://localhost:8080/
+```
+
+## 账号说明
+
+导入 `quiz.sql` 后可使用内置教师和学生账号登录，密码通常为 `123456`。后台管理员由教师账号中的管理员权限标识区分，具体账号以数据库 `teacher` 表数据为准。
+
+## 项目结构
+
+```text
+src/main/java/com/zhao/quiz
+├── component        # 登录拦截、考试监控等组件
+├── config           # Web 配置和数据库结构升级
+├── controller       # 页面路由和接口控制器
+├── domain           # 业务实体
+├── mapper           # MyBatis Mapper 接口
+├── service          # 业务服务接口
+├── service/impl     # 业务服务实现
+└── util             # 试题评分、答案解析等工具
+
+src/main/resources
+├── mybatis/mapper   # MyBatis XML 映射文件
+├── static           # 静态资源
+└── templates        # Thymeleaf 页面模板
+```
+
+## 当前实现重点
+
+- 完成了从题库、试卷、考试、答题、阅卷到成绩记录的完整链路。
+- 增强了教师权限边界，避免教师查看或操作非授权班级、科目和试卷。
+- 增加了专业课程设置，使班级、科目、教师任教安排形成更清晰的数据关系。
+- 优化了记录管理筛选逻辑，按年级、班级、科目、考试场次递进定位考试。
+- 学情分析统一使用得分率，兼容客观题、多选半对、主观题和组合题评分。
 
